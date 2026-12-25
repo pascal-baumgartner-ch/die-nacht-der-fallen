@@ -1,0 +1,11 @@
+Die Nacht der Fallen
+
+index.html         Website, die das Spiel vorstellt
+spiel/index.html   Spiel mit neutralem Weihnachtsgruss
+
+Hochladen auf GitHub Pages
+Beides zusammen hochladen: index.html und den Ordner "spiel". Die Knoepfe "Jetzt spielen"
+auf der Website oeffnen dann das Spiel. Die Ordner und Dateinamen nicht umbenennen.
+
+Der QR-Code im Spiel passt sich selber an die Adresse an. Er braucht eine echte Internetadresse
+und funktioniert nicht, wenn die Datei nur lokal auf dem Laptop geoeffnet wird.

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Die Nacht der Fallen</title>
+<meta name="claude:search" content="Ein weihnachtlicher Escape-Room auf Deutsch für den Fernseher und vier Handys, rund eine Stunde lang. Die Familie löst elf Rätsel in einem verschneiten Haus, baut Fallen gegen zwei tollpatschige Einbrecher, knackt einen dreifachen Tresor und packt am Schluss ein Geschenk mit Weihnachtsgruss aus. Gezeichnetes Haus im Querschnitt bei Nacht, Koop-Rätselspiel mit Countdown und Musik.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Weihnachtlicher Escape-Room für zu Hause: ein Fernseher, bis zu vier Handys, rund 60 Minuten.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#0d3b42;--deep:#082a30;--snow:#f1f8f5;--red:#c8322b;--dred:#8f1f22;--gold:#ffd56b;--ink:#10262a;--mint:#a9ddd0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html.tv{font-size:clamp(15px,min(1.5vw,2.4vh),34px)}
+body{margin:0;background:var(--sky);color:var(--snow);font:500 1rem/1.5 Nunito,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+h1,h2,h3{font:400 2.6rem/1.05 "Lilita One",Impact,sans-serif;margin:0;text-wrap:balance}
+h2{font-size:2rem}h3{font-size:1.3rem}p{margin:0;max-width:62ch}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:.7rem;padding:.55rem 1.1rem;background:var(--snow);color:var(--ink);flex:none;max-width:100%;font-weight:900;cursor:pointer;box-shadow:0 .22rem 0 #0005}
+button:hover{filter:brightness(1.06)}button:active{transform:translateY(.16rem);box-shadow:none}
+button.go{background:var(--red);color:#fff;font-size:1.15rem;padding:.7rem 1.5rem}
+button.quiet{background:#ffffff1f;color:var(--snow);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#bar{display:flex;align-items:center;gap:.6rem;padding:.5rem max(1rem,2vw);background:var(--deep);flex-wrap:wrap}
+#bar b{font:400 1.25rem/1 "Lilita One",Impact,sans-serif;margin-right:auto}
+#time{font-weight:900;font-variant-numeric:tabular-nums;background:var(--gold);color:var(--ink);border-radius:.6rem;padding:.35rem .8rem}
+#bar button{min-height:40px;padding:.3rem .8rem}
+#app{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+.poster{flex:1;position:relative;display:grid;place-items:end start;overflow:hidden;min-height:32rem}
+.poster>svg{position:absolute;inset:0;width:100%;height:100%}
+.card{position:relative;margin:0 max(1rem,4vw) max(1rem,4vh);background:var(--dred);border-radius:1.1rem;padding:1.5rem 1.7rem;max-width:min(30rem,max(33vw,19rem));display:grid;gap:.9rem;box-shadow:0 .7rem 2rem #0007}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.small{font-size:max(.85rem,13px);opacity:.9}
+</style>
+<header id="bar" hidden><b>Die Nacht der Fallen</b><span id="time" role="timer"></span><button class="quiet" id="tip">Tipp</button><button class="quiet" id="skip">Überspringen</button><button class="quiet" id="bag">Fundstücke</button><button class="quiet" id="pause">Pause</button><button class="quiet" id="snd">Ton an</button><button class="quiet" id="full">Vollbild</button></header>
+<main id="app">
+  <section class="poster"><div class="card"><h1>Die Nacht der Fallen</h1><p>Das Spiel wird geladen …</p></div></section>
+</main>
+<style>
+/* Haus */
+.room{cursor:default}.room .dark{fill:#06181c;opacity:.8;transition:opacity .8s}
+.room.on .dark{opacity:0}.room.now{cursor:pointer}.room.now .dark{opacity:.38}
+.room.now .frame{stroke:var(--gold);stroke-width:9;animation:glow 1.4s infinite alternate}
+@keyframes glow{to{stroke-opacity:.35}}
+.flake{animation:fall linear infinite}@keyframes fall{from{transform:translateY(-360px)}to{transform:translateY(960px)}}
+.poster>svg[preserveAspectRatio$=meet] .hill{transform:translateY(-130px)}@media(min-width:761px) and (max-aspect-ratio:8/5){.poster .card{font-size:.88rem;padding:1.2rem 1.4rem;gap:.7rem}.poster .card h1{font-size:2.1rem}.poster .card h2{font-size:1.7rem}}
+/* Handys verbinden */
+.pair{flex:1;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:3vw;align-items:center;padding:3vh 6vw;background:var(--dred)}
+#qr{background:#fff;padding:1rem;border-radius:1rem;width:min(38vh,34vw);aspect-ratio:1}#qr svg{width:100%;height:100%}
+.pair ol{margin:0;padding-left:1.3em;display:grid;gap:.4rem;font-size:1.1rem}
+.link{overflow-wrap:anywhere;color:var(--gold);font-weight:700}
+.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.roles>*{background:#0003;border-radius:.8rem;padding:.7rem;text-align:center;font-weight:900}
+.roles svg{width:3.4rem;height:3.4rem;margin:0 auto .3rem}
+/* Raum */
+.stage{flex:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(var(--w) 0 78%,var(--f) 78%);min-height:30rem}
+.head{display:flex;gap:1.5rem;align-items:center;justify-content:space-between;padding:1.3rem max(1rem,4vw) .5rem}
+.head>div:first-child{display:grid;gap:.35rem}.head p{max-width:86ch}
+.code{background:var(--snow);color:var(--ink);border-radius:.8rem;padding:.6rem 1.2rem;text-align:center;flex:none;transform:rotate(1.5deg);box-shadow:0 .3rem 0 #0004}
+.code strong{display:block;font:400 2rem/1 "Lilita One",Impact,sans-serif;color:var(--red)}
+.puz{display:grid;place-items:center;padding:.5rem max(1rem,4vw)}
+.foot{display:flex;gap:1rem;align-items:center;padding:.8rem max(1rem,4vw);background:#0006;min-height:4.4rem;flex-wrap:wrap}
+.foot p{flex:1 1 16rem;max-width:none;font-weight:700;font-size:1.1rem}
+.bulbs{width:min(100%,60rem)}.bulb{cursor:pointer}
+.jars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2rem;width:min(100%,66rem)}
+.jar{background:#fff2;border-radius:1rem;padding:1rem;display:grid;gap:.6rem;justify-items:center;text-align:center;font-weight:900;font-size:1.15rem}
+.jar svg{height:min(26vh,11rem);max-width:100%}
+.jar .n{font:400 2.4rem/1 "Lilita One",Impact,sans-serif}
+.jar .row{flex-wrap:nowrap}.jar button{font-size:1.4rem;padding:0;width:3rem}
+.bells{display:flex;gap:1vw;align-items:flex-start;justify-content:center;border-top:.7rem solid #5a3520;padding-top:0;width:min(100%,58rem)}
+.bells button{background:none;box-shadow:none;padding:0;flex:1 1 0;transform-origin:50% 0}
+.bells svg{width:100%;height:auto}.bells .hit{animation:ring .4s}@keyframes ring{30%{transform:rotate(9deg)}65%{transform:rotate(-7deg)}}
+.dots{display:flex;gap:1.3rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}.dots span{display:flex;gap:.4rem}
+.dots i{width:1.8rem;height:1.8rem;border-radius:50%;background:#0005;display:grid;place-items:center;padding:.3rem}.dots i.y{background:var(--snow);color:var(--red)}
+.maze{display:flex;gap:2.5rem;align-items:center;justify-content:center;flex-wrap:wrap}
+.maze>svg{height:min(56vh,34rem);max-width:100%}
+.pad{display:grid;grid-template-columns:repeat(3,3.6rem);gap:.4rem}.pad button{height:3.6rem;padding:0;font-size:1.5rem}
+.glyphs{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;color:var(--gold)}.glyphs svg{width:3.2rem;height:3.2rem}
+/* neue Räume */
+.wide{height:min(58vh,36rem);max-width:100%}.bear,.tile,.rm,.fld{cursor:pointer}.bear:hover,.tile:hover{filter:brightness(1.12)}
+.turn{transition:transform .2s}.ndl{transform-origin:100px 100px;transition:transform .5s}.dial{transition:transform .35s}
+.answer{display:grid;gap:1.1rem;justify-items:center;width:min(100%,62rem)}
+.answer input,.ph input{background:var(--snow);color:var(--ink);border:0;border-radius:.7rem;padding:.6rem 1rem;font-weight:900;text-transform:uppercase;font-size:1.3rem;width:100%;max-width:24rem;min-height:48px}
+.posts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;width:min(100%,64rem)}.posts>div{display:grid;gap:.5rem}.posts button{padding:.6rem .3rem;font-size:1.05rem}.posts button:first-child{background:#fff2}.posts .sel{outline:5px solid var(--gold)}.posts svg{width:100%}
+.kes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem;width:min(100%,50rem);text-align:center}.kes>div{display:grid;justify-items:center;font-weight:900}.kes svg{height:min(26vh,13rem);max-width:100%}.kes .st{color:var(--gold);font-size:1.2rem}
+.vals{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}.vals>div{background:#0004;border-radius:1rem;padding:.6rem;display:flex;gap:.6rem;align-items:center}.vals span{display:grid;text-align:center;width:2rem}.vals i{font:400 2rem/1 "Lilita One",Impact,sans-serif;color:var(--gold)}.vals button{padding:0;width:2.8rem;font-size:1.4rem}
+.vault{display:grid;justify-items:center;gap:1rem;background:#46606a;border:.9rem solid #2a3f47;border-radius:1.6rem;padding:1.2rem 1.6rem;max-width:100%;position:relative}
+.lk{display:flex;gap:.7rem}.lk i{width:1.3rem;height:1.3rem;border-radius:50%;background:var(--red);box-shadow:0 0 0 .25rem #0004}.lk i.y{background:#58d68a}
+.bag{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;max-width:52rem}.bag div{background:var(--snow);color:var(--ink);border-radius:.7rem;padding:.4rem .5rem;display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 .5rem;align-items:center;width:8.2rem;text-align:center;box-shadow:inset 0 0 0 2px #10262a22}.bag svg{width:2.8rem;height:2.8rem}.bag b{font:400 2rem/1 "Lilita One",Impact,sans-serif;color:var(--red)}.bag span{grid-column:1/-1;font-weight:700;font-size:max(.8rem,13px)}
+.side{display:flex;gap:2rem;align-items:center;justify-content:center}.side .bag{max-width:36rem}.side .dots span{display:grid;grid-template-columns:auto auto}.wheels{flex:none;display:flex;gap:1rem}.wheels div{display:grid;gap:.3rem;text-align:center}.wheels b{background:var(--ink);color:var(--gold);border-radius:.6rem;font:400 3rem/1.2 "Lilita One",Impact,sans-serif;width:4.4rem}
+.slots{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}.slots i{width:3.4rem;height:4rem;border-radius:.5rem;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:1.3rem}
+.found{display:flex;gap:1rem;align-items:center;background:var(--snow);color:var(--ink);border-radius:.8rem;padding:.7rem 1rem}.found svg{width:3.6rem;height:3.6rem;flex:none}
+.valve{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}.valve div{display:grid;text-align:center;background:#10262a12;border-radius:.6rem;padding:.5rem 0;font-weight:900;font-size:1.4rem}.valve b{color:var(--red);font-size:1.1rem}
+.wob{animation:wob 1.6s ease-in-out infinite alternate}@keyframes wob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+/* Animationen: Grundzustand ist immer das Ende, damit ohne Bewegung alles sichtbar bleibt */
+.l1,.l2,.arm,.puff,.bub{transform-box:fill-box}
+.creep .l1,.creep .l2{transform-origin:50% 0;animation:leg .5s ease-in-out infinite alternate}.creep .l2{animation-direction:alternate-reverse}@keyframes leg{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.creep{animation:creep 1s ease-in-out infinite alternate}@keyframes creep{to{transform:translate(7px,-7px)}}
+.sneak{animation:sneak 1.6s ease-out}@keyframes sneak{from{transform:translateX(-70px)}}
+.puff{opacity:0;animation:puff 5s linear infinite}@keyframes puff{0%{transform:none;opacity:.7}100%{transform:translate(70px,-150px) scale(2.6);opacity:0}}
+.twk{animation:twk .9s steps(2,jump-none) infinite alternate}.twk:nth-child(2n){animation-delay:-.9s}@keyframes twk{from{opacity:.4}}
+.beam{animation:twk 3s infinite alternate}
+.room.on .drive{animation:drive 2.4s ease-in-out infinite alternate}@keyframes drive{from{transform:translateX(-45px)}to{transform:translateX(45px)}}
+.room.on .hum{animation:hum .14s linear infinite alternate}@keyframes hum{to{transform:translate(1.5px,-1.5px)}}
+.bub{opacity:0}.room.on .bub{animation:bub 2.6s linear infinite}@keyframes bub{0%{opacity:0}20%{opacity:.9}100%{transform:translateY(-52px);opacity:0}}
+.room.fresh .dark{animation:lit 1.8s}@keyframes lit{0%,25%,40%{opacity:.8}30%,45%{opacity:.1}}
+.found{animation:foundin .9s .5s cubic-bezier(.2,1.5,.4,1) backwards}@keyframes foundin{from{transform:translateY(60px) scale(.3) rotate(-15deg);opacity:0}}
+.found svg{animation:sway 1.6s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.doors{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}.doors i{position:absolute;top:0;bottom:0;width:50.2%;background:linear-gradient(90deg,#5b3a20,#7d5230);box-shadow:inset 0 0 0 1.6rem #4b3020,inset 0 0 0 2rem #8a5a34}.doors i::after{content:"";position:absolute;top:50%;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--gold)}
+.doors .a{left:0;transform:translateX(-101%);animation:dl 1s .15s cubic-bezier(.7,0,.3,1) backwards}.doors .a::after{right:3rem}.doors .b{right:0;transform:translateX(101%);animation:dr 1s .15s cubic-bezier(.7,0,.3,1) backwards}.doors .b::after{left:3rem}@keyframes dl{from{transform:none}}@keyframes dr{from{transform:none}}
+.code{animation:codein .7s 1s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes codein{from{transform:translateY(-9rem) rotate(20deg)}}
+.arm{transform-origin:0 100%;animation:arm .55s ease-in-out infinite alternate}@keyframes arm{from{transform:rotate(2deg)}to{transform:rotate(30deg)}}
+.bear[data-ok]>.arm{animation-duration:.2s}
+.win .bulb>*{animation:twk .3s steps(2,jump-none) infinite alternate}.win .bulb:nth-child(2n)>*{animation-delay:-.3s}
+.win .jar,.win .kes>div,.win .posts>div,.win .bells button,.win .slots i{animation:hop .45s ease-out 3}.win :is(.jar,.posts>div,.kes>div,.slots i,.bells button):nth-child(2n){animation-delay:.15s}@keyframes hop{40%{transform:translateY(-1.4rem)}}
+.star{position:absolute;left:50%;top:50%;width:2rem;height:2rem;pointer-events:none;z-index:4}
+#car{transition:transform .16s}#car.back{transition:transform .7s cubic-bezier(.5,-.4,.4,1)}
+.drop{animation:drop 1.1s cubic-bezier(.3,1.5,.5,1) .2s backwards}@keyframes drop{from{transform:translateY(-900px)}}
+.slide{animation:slide 1s cubic-bezier(.2,.9,.3,1) .7s backwards}@keyframes slide{from{transform:translateX(-900px)}}
+.vdoor{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3;background:#2c5a5f;opacity:0;visibility:hidden;animation:vd 2.4s}.vdoor svg{height:min(80vh,44rem);animation:vs 2.4s}@keyframes vd{0%,75%{opacity:1;visibility:visible}100%{opacity:0;visibility:visible}}@keyframes vs{0%{transform:none}45%{transform:rotate(200deg)}55%{transform:rotate(200deg)}100%{transform:rotate(200deg) scale(2.4)}}
+.box>svg{animation:boxhop 1.8s ease-in-out infinite}@keyframes boxhop{0%,70%,100%{transform:none}80%{transform:translateY(-1rem) rotate(-2deg)}90%{transform:none}95%{transform:translateY(-.4rem) rotate(1deg)}}
+#time.late{animation:late .8s ease-in-out infinite alternate}@keyframes late{to{background:#ff8a5c}}
+/* Geschenk */
+.gift{flex:1;display:grid;place-items:center;align-content:center;gap:1.4rem;padding:2rem 1rem;text-align:center;background:radial-gradient(circle at 50% 45%,#d64a3c,var(--dred) 70%);overflow:hidden;position:relative}
+.gift .box{background:none;box-shadow:none;padding:0}.gift .box svg{height:min(52vh,30rem);max-width:90vw}
+.box.shake{animation:shake .5s}@keyframes shake{25%{transform:rotate(-5deg) scale(1.04)}60%{transform:rotate(5deg) scale(1.04)}}
+.ticket{position:relative;background:var(--snow);color:var(--ink);border-radius:1.3rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);width:min(100%,62rem);text-align:left;overflow:hidden;box-shadow:0 1.2rem 3rem #0007;animation:pop .8s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-14deg)}}
+.ticket>svg{width:100%;height:100%;background:var(--sky)}
+.ticket>div{padding:1.8rem 2rem;display:grid;gap:.8rem;border-left:.25rem dashed #10262a55}
+.ticket h1{color:var(--red)}.ticket p{font-size:1.15rem}
+.ticket dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.3rem 1rem;font-size:1.1rem}.ticket dt{font-weight:900}.ticket dd{margin:0}
+.conf{position:absolute;top:-30px;width:12px;height:20px;animation:conf linear infinite}@keyframes conf{to{transform:translateY(115vh) rotate(700deg)}}
+/* Auswertung */
+.stats{flex:1;background:var(--dred);padding:3vh max(1rem,5vw);display:grid;gap:1.2rem;align-content:center}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}.sum div{background:var(--snow);color:var(--ink);border-radius:.9rem;padding:.7rem 1rem;font-weight:700}.sum b{display:block;font:400 2rem/1.1 "Lilita One",Impact,sans-serif;color:var(--red)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:.35rem 2.5rem}.res>div{display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) 3.2rem 9rem;gap:.7rem;align-items:center;border-bottom:1px solid #ffffff2b;padding:.3rem 0}.res span{font-weight:900}.res b{text-align:right;font-variant-numeric:tabular-nums}.res em{font-style:normal;font-size:max(.85rem,13px)}.res i{background:#0003;border-radius:9px;height:.8rem;overflow:hidden}.res u{display:block;height:100%;background:var(--mint);border-radius:9px}.res .sk u{background:var(--gold)}.res .sk em{color:var(--gold);font-weight:900}
+@media(max-width:1000px){.res{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}}@media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.res>div{grid-template-columns:minmax(0,1fr) auto}.res i{display:none}.res em{grid-column:1/-1}}
+/* Tipp-Fenster */
+#dlg{position:fixed;inset:0;background:#041518cc;display:grid;place-items:center;padding:1rem;z-index:5}
+#dlg>div{background:var(--snow);color:var(--ink);border-radius:1.1rem;padding:1.6rem;display:grid;gap:.8rem;max-width:34rem;width:100%;max-height:90vh;overflow:auto}
+#dlg li{margin:.35rem 0}#dlg button.quiet{background:#10262a18;color:var(--ink)}
+/* Handy */
+.ph{flex:1;width:100%;max-width:34rem;margin:0 auto;padding:1.2rem 16px 2.5rem;display:grid;gap:1.1rem;align-content:start}
+.ph h1{font-size:2rem}.ph .roles{grid-template-columns:repeat(2,minmax(0,1fr))}.ph .roles button{color:var(--snow);background:var(--dred);font-size:1.15rem;padding:1rem}
+.ph .me{display:flex;align-items:center;gap:.8rem}.ph .me svg{width:3rem;height:3rem;flex:none}
+.sheet{background:var(--snow);color:var(--ink);border-radius:1rem;padding:1.2rem;display:grid;gap:.8rem;font-size:1.1rem}
+.sheet svg{max-width:100%}.sheet ul{margin:0;padding-left:1.2em;display:grid;gap:.4rem;font-weight:700}
+.frag{display:flex;gap:.5rem;color:var(--red)}.frag svg{flex:0 1 3.2rem;height:3.2rem}
+.abc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}.abc div{display:grid;justify-items:center;font-weight:900;font-size:1.3rem;background:#10262a10;border-radius:.6rem;padding:.4rem}.abc svg{width:2.8rem;height:2.8rem}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}.tabs button{padding:.3rem .8rem}.tabs [aria-pressed=true]{background:var(--gold);color:var(--ink)}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}#qr{width:min(60vw,15rem)}.pair .roles{grid-template-columns:repeat(2,minmax(0,1fr))}.head{flex-wrap:wrap}.jars{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket{grid-template-columns:minmax(0,1fr)}.ticket>svg{height:11rem}.ticket>div{border:0;padding:1.3rem}.maze>svg{height:auto;width:100%}.side{flex-wrap:wrap}.posts,.kes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" hidden></div>
+
+<script>
+{
+/* ---------- Einstellungen: hier lassen sich Texte leicht ändern ---------- */
+/* Der QR-Code entsteht beim Öffnen aus der Adresse, unter der das Spiel liegt (bis 106 Zeichen). */
+const LINK = location.href.split('#')[0];
+function qrCode(text) {
+  const D = [...new TextEncoder().encode(text)], v = [17, 32, 53, 78, 106].findIndex(c => D.length <= c) + 1;
+  if (!v) return null;
+  const n = 17 + 4 * v, cap = [19, 34, 55, 80, 108][v - 1], ec = [7, 10, 15, 20, 26][v - 1];
+  let bits = '0100' + D.length.toString(2).padStart(8, '0') + D.map(b => b.toString(2).padStart(8, '0')).join('') + '0000';
+  bits = bits.slice(0, cap * 8); while (bits.length % 8) bits += '0';
+  const W = bits.match(/.{8}/g).map(b => parseInt(b, 2)); for (let i = 0; W.length < cap; i++) W.push(i % 2 ? 17 : 236);
+  const mul = (a, b) => { let p = 0; for (; b; b >>= 1) { if (b & 1) p ^= a; a = a << 1 ^ (a & 128 ? 285 : 0); } return p; };
+  let g = [1], x = 1; for (let i = 0; i < ec; i++) { const q = [...g, 0]; g.forEach((c, k) => { q[k + 1] ^= mul(c, x); }); g = q; x = mul(x, 2); }
+  const R = [...W, ...Array(ec).fill(0)]; for (let i = 0; i < cap; i++) { const c = R[i]; if (c) g.forEach((q, k) => { R[i + k] ^= mul(q, c); }); }
+  const all = [...W, ...R.slice(cap)].map(b => b.toString(2).padStart(8, '0')).join('');
+  const M = Array.from({ length: n }, () => Array(n).fill(null)), set = (r, c, q) => { if (r >= 0 && c >= 0 && r < n && c < n) M[r][c] = q ? 1 : 0; };
+  for (const [a, b] of [[0, 0], [0, n - 7], [n - 7, 0]]) for (let r = -1; r < 8; r++) for (let c = -1; c < 8; c++) { const d = Math.max(Math.abs(r - 3), Math.abs(c - 3)); set(a + r, b + c, d < 2 || d === 3); }
+  if (v > 1) for (let r = -2; r < 3; r++) for (let c = -2; c < 3; c++) set(n - 7 + r, n - 7 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+  for (let i = 8; i < n - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const F = 0b111011111000100, f = i => F >> i & 1; // Stufe L, Maske 0
+  for (let i = 0; i < 15; i++) { set(i < 6 ? i : i < 8 ? i + 1 : n - 15 + i, 8, f(i)); set(8, i < 8 ? n - 1 - i : i < 9 ? 7 : 14 - i, f(i)); }
+  set(n - 8, 8, 1);
+  let k = 0, up = true; for (let c = n - 1; c > 0; c -= 2) { if (c === 6) c--; for (let i = 0; i < n; i++) { const r = up ? n - 1 - i : i; for (const q of [c, c - 1]) if (M[r][q] === null) M[r][q] = +(all[k++] || 0) ^ ((r + q) % 2 === 0 ? 1 : 0); } up = !up; }
+  return { n, d: M.flatMap((r, y) => r.map((q, z) => q ? `M${z} ${y}h1v1h-1z` : '')).join('') };
+}
+const QRO = qrCode(LINK + '#handy'), QR = QRO ? QRO.d : '', QRN = QRO ? QRO.n : 0;
+const MINUTEN = 60;
+const BOTSCHAFT = {
+  titel: 'Geschafft!',
+  text: ['Ihr habt alle elf Räume gemeistert, Beat und Sepp in die Falle gelockt und den dreifach verschlossenen Tresor geknackt. Das Haus ist gerettet, und das besondere Geschenk gehört euch.'],
+  an: 'Was drin ist?',
+  dank: 'Eine Stunde, in der alle gebraucht wurden. Allein wäre niemand aus dem Dachboden herausgekommen. Wir wünschen euch fröhliche und ruhige Weihnachten, gute Gesundheit und viel Zeit miteinander.',
+  gruss: 'Frohe Weihnachten!'
+};
+
+/* ---------- Helfer ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $('#app');
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ROLES = [
+  { n: 'Licht' }, { n: 'Küche' }, { n: 'Klang' }, { n: 'Technik' }
+];
+const roleIcon = i => `<svg viewBox="0 0 64 64" aria-hidden="true">${[
+  '<path d="M4 14Q32 34 60 14" fill="none" stroke="#a9ddd0" stroke-width="4"/><ellipse cx="16" cy="32" rx="7" ry="11" fill="#ffd56b"/><ellipse cx="32" cy="38" rx="7" ry="11" fill="#ff7a5c"/><ellipse cx="48" cy="32" rx="7" ry="11" fill="#7fd3ff"/>',
+  '<path d="M12 26h40l-4 30H16z" fill="#a9ddd0"/><path d="M16 40h32l-2 16H18z" fill="#6fb8a8"/><rect x="8" y="20" width="48" height="8" rx="4" fill="#f1f8f5"/><path d="M40 20L52 4" stroke="#ffd56b" stroke-width="6" stroke-linecap="round"/>',
+  '<path d="M32 8c14 0 16 16 17 28l7 10H8l7-10C16 24 18 8 32 8z" fill="#ffd56b"/><path d="M32 8c14 0 16 16 17 28l7 10H34z" fill="#e0a83a"/><circle cx="32" cy="51" r="6" fill="#ff7a5c"/>',
+  '<path d="M6 40l8-14h22l10 12 12 3v8H6z" fill="#ff7a5c"/><path d="M18 30h14l7 9H14z" fill="#d5f3ff"/><circle cx="18" cy="50" r="7" fill="#f1f8f5"/><circle cx="46" cy="50" r="7" fill="#f1f8f5"/>'][i]}</svg>`;
+
+/* ---------- Rätseldaten ---------- */
+const COL = [['Rot', '#e8483c'], ['Grün', '#43b86a'], ['Gold', '#ffcf4d'], ['Blau', '#4aa3ff'], ['Weiss', '#ffffff'], ['Violett', '#b57bff']];
+const LAMPS = ['Weiss', 'Rot', 'Grün', 'Blau', 'Gold', 'Violett'];
+const FOOD = [['Honig', '#f0a92c', 6], ['Mehl', '#f5ecd8', 3], ['Zucker', '#ffffff', 4], ['Milch', '#dcefff', 7], ['Zimt', '#a8622f', 1]];
+const SYM = { C: 'M32 6l8 18 19 2-14 13 4 19-17-10-17 10 4-19L5 26l19-2z', D: 'M32 8a24 24 0 100 48 24 24 0 000-48z', E: 'M32 8l26 46H6z', F: 'M32 5l22 27-22 27L10 32z', G: 'M32 57C8 38 6 26 10 18c5-9 17-8 22 2 5-10 17-11 22-2 4 8 2 20-22 39z', A: 'M42 6A27 27 0 1058 44 22 22 0 0142 6z' };
+const HZ = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99, A: 880 };
+const SONG = ['GGEGGE', 'GFDFE', 'EDDDFF', 'FEEEA'], FRAG = [2, 0, 3, 1]; // Rolle -> Liedteil
+const sym = k => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${SYM[k]}" fill="currentColor"/></svg>`;
+const G = {"TEDDY":{"g":["1130","1210","0110","1110","2220","2030","0011","2130","1221","2111","0111","0111","1231","2221","1031","2110","2231","2020","1220","0230","1030","2120","1111","0210","1111","0220","0021","2210"],"r":[[1,2,[2,1,1,0]],[3,1,[2,1,1,0]],[5,1,[0,0,1,0]]]},"MAZE":["CB..D...Z",".BBDAC..C","..AAA.B..","CD...DAA.","...D...B.","SBC.CD..."],"PIPE":{"t":["ILLLLLL","LLLLLIL","ILLLLLL","IILLLII","LLLLILI"],"f":[[[3,0],[3,4]],[[2,0],[2,4]],[[6,3],[6,0]],[[5,0],[4,3]]],"m":[[2,2],[5,2],[2,1],[6,2]]},"KESSEL":{"c":[[0,-2,3,2,1],[-2,-1,0,1,-2],[0,-2,2,-2,2],[-1,-1,0,2,-2]],"s":[5,7,9,5],"z":[6,1,3,1],"l":[0,4,1,2,2]},"POST":{"s":[[2,4,1,0,3],[4,3,2,1,0],[1,4,0,3,2]],"c":[["far",[2,1],[2,0]],["far",[1,3],[0,0]],["same",[0,2],[1,4]],["same",[1,0],[2,2]],["next",[1,3],[2,0]],["lft",[0,0],[0,3]],["next",[1,1],[1,2]],["next",[0,0],[1,0]],["gap",[1,3],[1,1]],["next",[2,0],[2,3]],["same",[0,4],[2,4]]]}};
+const MAZE = G.MAZE, MW = MAZE[0].length, MH = MAZE.length;
+const JUNK = ['Murmeln', 'Wollknäuel', 'Farbtöpfe', 'Gummienten'];
+const WORD = 'KOHLENSCHACHT', ORDER = 'MZPKAQWSXNEDCRFVTGBYHUJIOL';
+const ABC = ['AINOTV', 'BELPQSW', 'CGHMXZ', 'DFJKRUY'];
+const BOOKS = [['Der müde Elch', '#c8322b', 92], ['Sieben Socken im Sturm', '#2f6fb0', 78], ['Oma und der Bär', '#3a8a55', 110], ['Das leise Klavier', '#e8b93a', 84], ['Tee um Mitternacht', '#6e4a96', 96], ['Blinde Passagiere', '#f1f8f5', 80], ['Zwölf Löffel Suppe', '#e07a2f', 104], ['Die letzte Kutsche', '#2f9e95', 88]];
+const BWORD = 'EISBLUME';
+const BCLUE = [['steht direkt links vom blauen', 2, 4], ['handelt von einem Instrument', 3, 5], ['steht ganz rechts aussen', 3, 4], ['hat ein Tier im Titel, das Winterschlaf hält', 4, 1], ['steht zwischen dem violetten und dem orangen', 1, 2], ['hat Kleidungsstücke im Titel', 4, 3], ['hat eine Uhrzeit im Titel', 2, 2], ['hat Besteck im Titel', 2, 5]];
+const BROLE = [[0, 4], [7, 3], [5, 1], [2, 6]];
+const PLAN = [['Atelier', 0, 0, 4, 3], ['Speisekammer', 4, 0, 2, 3], ['Gästezimmer', 6, 0, 3, 3], ['Bastelraum', 9, 0, 3, 3], ['Weinkeller', 0, 4.2, 3, 3], ['Waschküche', 3, 4.2, 2, 3], ['Werkstatt', 5, 4.2, 4, 3], ['Abstellraum', 9, 4.2, 3, 3]];
+const PWIN = [[1.4, 0, 1.2, 0], [0, 1, 0, 1.1], [7, 0, 1, 0], [9.9, 0, 1.2, 0], [12, 1, 0, 1.1], [.9, 7.2, 1.2, 0], [3.5, 7.2, 1, 0], [5.5, 7.2, 1, 0], [7.4, 7.2, 1, 0], [12, 5.2, 0, 1.1]];
+const PDOOR = [[1.6, 3], [4.6, 3], [7.1, 3], [10.1, 3], [1.1, 4.2], [3.6, 4.2], [6.6, 4.2], [10.1, 4.2], [4, .35, 1], [9, 4.55, 1], [0, 5.3, 1]];
+const PCOL = [['rot', '#c8322b'], ['grün', '#3a8a55'], ['blau', '#2f6fb0'], ['golden', '#e8b93a'], ['weiss', '#f1f8f5']];
+const PWHO = ['Tante Berta', 'Onkel Fritz', 'Opa Karl', 'Cousine Lea', 'Nachbar Toni'];
+const PIN = [['Socken', 'ein Paar Socken', 'den Socken'], ['Buch', 'ein Buch', 'dem Buch'], ['Kerze', 'eine Kerze', 'der Kerze'], ['Kuckucksuhr', 'eine Kuckucksuhr', 'der Kuckucksuhr'], ['Fonduetopf', 'ein Fonduetopf', 'dem Fonduetopf']];
+const CODE = '3845';
+const DIAL = [[0, 'A', 1], [2, 'C', 0], [3, 'G', 0], [5, 'E', 1], [6, 'D', 0], [7, 'F', 1], [8, 'A', 0], [10, 'C', 1]]; // Raum, Symbol, golden?
+const DROLE = [[3, 0], [7, 2], [1, 6], [5, 4]];
+const DNAME = { A: ['roter Mond', 'goldener Mond'], C: ['roter Stern', 'goldener Stern'], G: ['rotes Herz', 'goldenes Herz'], E: ['rotes Dreieck', 'goldenes Dreieck'], D: ['roter Kreis', 'goldener Kreis'], F: ['rote Raute', 'goldene Raute'] };
+const LAST = 'ZUSAMMENHALT';
+const coord = (x, y) => 'ABCDEFG'[x] + (y + 1);
+function glyph(ch) {
+  const i = ORDER.indexOf(ch), c = i % 3, r = (i / 3 | 0) % 3, d = i / 9 | 0, L = [];
+  if (c < 2) L.push('M52 12V52'); if (c > 0) L.push('M12 12V52'); if (r < 2) L.push('M12 52H52'); if (r > 0) L.push('M12 12H52');
+  const dots = [[], [32], [25, 39]][d].map(x => `<circle cx="${x}" cy="32" r="4.5" fill="currentColor"/>`).join('');
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${L.join('')}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>${dots}</svg>`;
+}
+const junk = (k, x, y) => `<g transform="translate(${x} ${y})">` + [
+  '<circle cx="34" cy="62" r="13" fill="#4aa3ff"/><circle cx="64" cy="58" r="13" fill="#e8483c"/><circle cx="48" cy="38" r="13" fill="#43b86a"/>',
+  '<circle cx="50" cy="50" r="27" fill="#d9508a"/><path d="M27 42q23-14 46 0M24 54q26-14 52 2M34 71q20-14 34-2" fill="none" stroke="#ffb7d3" stroke-width="4"/>',
+  '<path d="M24 34h52l-5 42H29z" fill="#8d9aa0"/><ellipse cx="50" cy="34" rx="26" ry="9" fill="#ff9d2e"/><path d="M60 38v20" stroke="#ff9d2e" stroke-width="9" stroke-linecap="round"/>',
+  '<ellipse cx="46" cy="62" rx="28" ry="17" fill="#e9b800"/><circle cx="62" cy="38" r="15" fill="#ffd21f"/><path d="M75 36l14 5-14 5z" fill="#ff7a2e"/><circle cx="66" cy="34" r="3" fill="#10262a"/>'][k] + '</g>';
+
+/* Fundstücke: Name, Zahl, Zeichnung */
+const FIND = [
+  ['Alter Schlüssel', 7, '<circle cx="20" cy="32" r="13" fill="none" stroke="#dca032" stroke-width="8"/><path d="M33 32h26M48 32v12M57 32v9" stroke="#dca032" stroke-width="7"/>'],
+  ['Guetzliform', 3, '<path d="M32 56C10 40 8 28 12 20c5-9 16-7 20 2 4-9 15-11 20-2 4 8 2 20-20 36z" fill="none" stroke="#8d9aa0" stroke-width="6"/>'],
+  ['Jo-Jo', 8, '<path d="M34 4v24" stroke="#10262a" stroke-width="3"/><circle cx="34" cy="40" r="20" fill="#c8322b"/><circle cx="34" cy="40" r="8" fill="#ffcf4d"/>'],
+  ['Schallplatte', 5, '<circle cx="32" cy="32" r="28" fill="#10262a"/><circle cx="32" cy="32" r="20" fill="none" stroke="#46545b" stroke-width="2"/><circle cx="32" cy="32" r="10" fill="#c8322b"/><circle cx="32" cy="32" r="3" fill="#fff"/>'],
+  ['Zahnbürste', 2, '<path d="M4 38h56" stroke="#2f8f86" stroke-width="8" stroke-linecap="round"/><path d="M40 20h20v15H40z" fill="#a9ddd0"/>'],
+  ['Lupe', 9, '<circle cx="26" cy="26" r="18" fill="#d5f3ff" stroke="#46545b" stroke-width="6"/><path d="M40 40l18 18" stroke="#6d4a2c" stroke-width="9" stroke-linecap="round"/>'],
+  ['Batterie', 4, '<path d="M16 14h32v46H16z" fill="#43b86a"/><path d="M25 5h14v9H25z" fill="#8d9aa0"/><path d="M35 20L23 39h8l-3 14 13-20h-8z" fill="#fff"/>'],
+  ['Doppelmeter', 6, '<path d="M4 50L22 12l10 38 10-38 18 38" fill="none" stroke="#e8b93a" stroke-width="8" stroke-linejoin="round"/>'],
+  ['Briefmarke', 1, '<path d="M10 8h44v48H10z" fill="#fff" stroke="#8d9aa0" stroke-width="3" stroke-dasharray="4 3"/><path d="M17 15h30v34H17z" fill="#c8322b"/><path d="M32 20l10 24H22z" fill="#a9ddd0"/>'],
+  ['Thermometer', 0, '<path d="M32 8v36" stroke="#8d9aa0" stroke-width="14" stroke-linecap="round"/><path d="M32 24v22" stroke="#c8322b" stroke-width="6"/><circle cx="32" cy="50" r="11" fill="#c8322b"/>'],
+  ['Handschuh', 3, '<path d="M18 58V30l-9-9 7-7 8 8V8h9v16h3V6h9v20h3V14h8v28l-6 16z" fill="#46545b"/>']];
+const findSvg = i => `<svg viewBox="0 0 64 64" aria-hidden="true">${FIND[i][2]}</svg>`;
+
+const ROOMS = [
+  { n: 'Dachboden', w: 'KOMET', wall: '#6b4a34', floor: '#472f21', go: 'Strom einschalten', f: lamps,
+    t: 'Auf dem Dachboden liegt die alte Lichterkette. Hängt sie in der richtigen Reihenfolge auf, dann wird sie zur Stolperfalle. Jede Farbe kommt einmal vor.',
+    tips: ['Jedes Handy kennt eine andere Regel. Lest zuerst alle vier laut vor.', 'Klärt zuerst, welche beiden Farben aussen hängen, und welche davon links.', 'Lösung: ' + LAMPS.join(', ') + '.'],
+    done: 'Die Lichterkette leuchtet und spannt sich quer durch den Gang.' },
+  { n: 'Küche', w: 'INGWER', wall: '#2f7f78', floor: '#1e5550', go: 'Umrühren', f: cook,
+    t: 'Ein Teppich voll Sirup hält jeden Einbrecher auf. Das Rezept ist aber zerrissen. Wie viele Löffel braucht es von jeder Zutat?',
+    tips: ['Fast alles lässt sich über das Mehl ausrechnen.', 'Ratet eine Zahl für das Mehl, rechnet die anderen Zutaten aus und vergleicht mit der Gesamtzahl.', 'Lösung: ' + FOOD.map(f => f[0] + ' ' + f[2]).join(', ') + '.'],
+    done: 'Herrlich klebrig! Der Sirup-Teppich liegt bereit.' },
+  { n: 'Kinderzimmer', w: 'KREISEL', wall: '#4d7fa6', floor: '#33566f', go: '', f: teddies,
+    t: 'In drei Teddys steckt je ein Teil eines riesigen Jo-Jos. Welche sind es? Mütze, Schal, Knöpfe und Winken verraten sie. Ein falscher Teddy kostet 30 Sekunden.',
+    tips: ['Links, rechts, darüber und darunter meint immer das, was ihr auf dem Fernseher seht.', 'Ab dem zweiten Teddy zählen die Nachbarn. Teddys am Rand ohne passenden Nachbarn fallen weg.', () => 'Lösung: ' + G.TEDDY.r.map(r => `Reihe ${r[1] + 1}, Platz ${r[0] + 1}`).join('; dann ') + '.'],
+    done: 'Das Riesen-Jo-Jo saust einmal quer durchs Treppenhaus. Das gibt Beulen!' },
+  { n: 'Wohnzimmer', w: 'DUETT', wall: '#a63a35', floor: '#6e2424', go: 'Radio anhören', f: bells,
+    t: 'Die Glocken im Wohnzimmer werden zur Alarmanlage, sobald ihr die Melodie ganz spielt. Das Radio kennt sie. Jedes Handy kennt einen Teil davon.',
+    tips: ['Unter den Glocken seht ihr vier Gruppen. Zählt, wie viele Töne euer Teil hat.', 'Das Lied heisst «Ihr Kinderlein, kommet».', () => 'Lösung: ' + [0, 1, 2, 3].map(i => ROLES[FRAG.indexOf(i)].n).join(', dann ') + '.'],
+    done: 'Wer die Stubentür öffnet, weckt jetzt das ganze Quartier.' },
+  { n: 'Badezimmer', w: 'SEIFE', wall: '#3f8fa0', floor: '#28616d', go: 'Wasser marsch!', f: pipes,
+    t: 'Eine Wasserfalle wäre toll, aber die Rohre sind halb eingefroren. Dreht die Rohre so, dass das Wasser an allen vier Heizstellen vorbeikommt und kein vereistes Feld berührt.',
+    tips: ['Zeichnet das Gitter auf Papier und tragt alle Eisfelder und Heizstellen ein.', () => 'So beginnt der Weg: ' + pipeWay().slice(0, 6).join(', ') + '.', () => 'Lösung: ' + pipeWay().join(', ') + '.'],
+    done: 'Eiskalte Dusche gefällig? Der Eimer über der Tür ist randvoll.' },
+  { n: 'Bibliothek', w: 'TINTE', wall: '#5a4a2f', floor: '#3b301e', go: 'Prüfen', f: books,
+    t: 'Hinter dem Regal gibt es ein Geheimfach. Es öffnet sich mit einem Wort aus acht Buchstaben, und die stecken in den Buchtiteln.',
+    tips: ['Findet zuerst heraus, welches Buch gemeint ist. Zählt dann das Wort im Titel und danach den Buchstaben.', 'Gesucht ist etwas, das man im Winter an kalten Fenstern sieht.', 'Lösung: ' + BWORD + '.'],
+    done: 'Das Geheimfach ist offen. Das Regal lässt sich jetzt drehen, samt Einbrecher.' },
+  { n: 'Keller', w: 'DYNAMO', wall: '#465a63', floor: '#2c3b42', go: '', f: maze,
+    t: 'Im Keller ist es stockdunkel. Fahrt das Spielzeugauto zur Batterie. Überall liegt Gerümpel, und jedes Handy sieht nur einen Teil davon.',
+    tips: ['Einer fährt, alle anderen rufen «Halt!», bevor das Auto in ihr Gerümpel fährt.', () => 'So beginnt der Weg: ' + solveMaze().split(', ').slice(0, 4).join(', ') + '.', () => 'Lösung: ' + solveMaze() + '.'],
+    done: 'Volle Batterie, voller Schub! Das Turbo-Auto lauert unter der Treppe.' },
+  { n: 'Werkstatt', w: 'WINKEL', wall: '#8a5a34', floor: '#5b3a20', go: 'Plan prüfen', f: plan,
+    t: 'Auf der Werkbank liegt der Grundriss vom Anbau. Leider sind alle Raumnamen durcheinander. Bringt sie in Ordnung, dann wisst ihr, wo sich eine Falltür lohnt.',
+    tips: ['Oben ist Norden. Eine Lücke in der Wand ist eine Tür, eine helle blaue Linie ein Fenster.', 'Rechnet zuerst die Flächen aus: Länge mal Breite.', () => 'Lösung, oben von links: ' + PLAN.slice(0, 4).map(r => r[0]).join(', ') + '. Unten von links: ' + PLAN.slice(4).map(r => r[0]).join(', ') + '.'],
+    done: 'Der Plan stimmt, die Falltür auch. Bitte nicht selber drauftreten.' },
+  { n: 'Poststelle', w: 'PAKET', wall: '#7d4a5e', floor: '#54303f', go: 'Pakete prüfen', f: post,
+    t: 'Fünf Weihnachtspakete, und alles ist vertauscht: Farbe, Empfänger und Inhalt. Stellt die richtige Reihenfolge her. Links und rechts meint immer eure Sicht.',
+    tips: ['Schreibt fünf Spalten auf Papier. Beginnt mit den Hinweisen, die zwei Dinge fest verbinden.', () => 'Die Farben von links: ' + G.POST.s[0].map(c => PCOL[c][0]).join(', ') + '.', () => 'Lösung von links: ' + [0, 1, 2, 3, 4].map(i => `${PCOL[G.POST.s[0][i]][0]}, ${PWHO[G.POST.s[1][i]]}, ${PIN[G.POST.s[2][i]][0]}`).join('; ') + '.'],
+    done: 'Ordnung muss sein. Im leeren Karton steckt jetzt ein Boxhandschuh an einer Feder.' },
+  { n: 'Heizraum', w: 'DAMPF', wall: '#4b4f63', floor: '#303342', go: 'Druck prüfen', f: kessel,
+    t: 'Vier Kessel, fünf Ventile, und jedes Ventil wirkt auf mehrere Kessel zugleich. Jedes Handy überwacht einen Kessel. Bringt alle vier genau auf ihren Zieldruck.',
+    tips: ['Jede Person schreibt auf, was ihr Kessel braucht. Verändert dann immer nur ein Ventil und sagt an, was es bei euch bewirkt.', () => `Ventil A steht auf ${G.KESSEL.l[0]}, Ventil B auf ${G.KESSEL.l[1]}.`, () => 'Lösung: ' + G.KESSEL.l.map((v, i) => 'ABCDE'[i] + ' ' + v).join(', ') + '.'],
+    done: 'Zisch! Die Dampfpfeife ist scharf gestellt.' },
+  { n: 'Eingang', w: 'NEBEL', wall: '#5b3a5e', floor: '#3a243d', go: 'Prüfen', f: cipher,
+    t: 'Knister … Ihr habt den Funk der Einbrecher erwischt! Sie verraten, wo sie einsteigen, aber in Geheimschrift. Jedes Handy kennt einen Teil des Alphabets.',
+    tips: ['Schaut genau auf Striche und Punkte. Ein Zeichen ohne Punkt ist nicht dasselbe wie eines mit Punkt.', 'Dort drin ist alles schwarz.', 'Lösung: ' + WORD + '.'],
+    done: 'Durch den Kohlenschacht? Na dann, viel Vergnügen!' },
+  { n: 'Tresor, erstes Schloss', w: 'FUNKE', wall: '#2c5a5f', floor: '#173a3e', go: 'Zahlen prüfen', f: safe1,
+    t: 'Vier Ziffern öffnen das erste Schloss. Ihr habt heute in jedem Raum etwas gefunden, und jedes Fundstück trägt eine Zahl.',
+    tips: ['Jedes Handy beschreibt eine Ziffer. Manche brauchen das Ergebnis der anderen, also beginnt bei der ersten.', 'Rund und musikalisch ist die Schallplatte. Kleines gross macht die Lupe.', 'Lösung: ' + CODE + '.'], done: '' },
+  { n: 'Tresor, zweites Schloss', w: 'TRESOR', wall: '#2c5a5f', floor: '#173a3e', go: '', f: safe2,
+    t: 'Das Drehrad braucht acht Zeichen in der richtigen Reihenfolge. Erinnert euch: In welcher Reihenfolge seid ihr heute durch das Haus gegangen?',
+    tips: ['Jedes Zeichen gehört zu einem Raum. Das Zeichen des Raums, in dem ihr zuerst wart, kommt zuerst.', 'Auf den Handys stehen die Räume oben in der Reihenfolge, in der ihr sie besucht habt.', () => 'Lösung: ' + DIAL.map(d => DNAME[d[1]][d[2]]).join(', ') + '.'], done: '' },
+  { n: 'Tresor, letztes Schloss', w: 'LEISE', wall: '#2c5a5f', floor: '#173a3e', go: 'Tresor öffnen', f: safe3,
+    t: '«Man kann mich nicht kaufen und nicht einpacken. Ohne mich wärt ihr heute in keinem einzigen Raum weitergekommen.» Zwölf Buchstaben, und nur gemeinsam könnt ihr sie lesen.',
+    tips: ['Die Zeichen kennt ihr schon. Das Alphabet steht auf den Handys noch beim Eingang.', 'Der Buchstabe Z steht am Anfang, T am Schluss.', 'Lösung: ' + LAST + '.'], done: '' }
+];
+const HOUSE = 11; // ab hier kommt der Tresor
+const li = a => '<ul>' + a.map(t => `<li>${t}</li>`).join('') + '</ul>';
+const SOUNDHINT = ['Mein Teil kommt irgendwann nach dem Teil von Technik.', 'Mein Teil hat sechs Töne.', 'Mein Teil ist der Schluss.', 'Mein Teil hat fünf Töne.'];
+const LAMPCLUE = [['Rot hängt direkt links neben Grün.'], ['Zwischen Rot und Gold hängen genau zwei andere Lampen.'], ['Weiss und Violett hängen an den beiden äussersten Plätzen.'], ['Weiss hängt weiter links als Blau.']];
+const COOKCLUE = [['Es braucht doppelt so viel Honig wie Mehl.'], ['Alles zusammen ergibt genau 21 Löffel.'], ['Es braucht einen Löffel mehr Milch als Honig.', 'Es braucht einen Löffel mehr Zucker als Mehl.'], ['Zimt: nur ein einziger Löffel, sonst müssen alle niesen.']];
+const PLANCLUE = [['Atelier und Werkstatt sind gleich gross.', 'Das Atelier liegt nördlich vom Gang, die Werkstatt südlich.'], ['Die Speisekammer hat kein einziges Fenster.', 'Waschküche und Speisekammer sind gleich gross.'], ['Zwischen Werkstatt und Abstellraum gibt es eine direkte Tür.', 'Der Weinkeller hat eine Tür ins Freie.'], ['Das Gästezimmer liegt nördlich vom Gang und hat genau ein Fenster.', 'Der Bastelraum ist kleiner als das Atelier.']];
+const SAFECLUE = ['Erste Ziffer: Nehmt das Fundstück, das rund ist und Musik macht. Zieht das Fundstück ab, das man morgens und abends im Mund hat.', 'Zweite Ziffer: Nehmt das Fundstück, das Kleines gross macht. Zieht das Fundstück ab, in dem Strom steckt. Zählt die erste Ziffer dazu.', 'Dritte Ziffer: Zählt das Fundstück, das Türen öffnet, und das Fundstück, das Briefe brauchen, zusammen. Teilt das Ergebnis durch das Fundstück aus dem Badezimmer.', 'Vierte Ziffer: Nehmt das Fundstück, das Längen misst. Zählt das Fundstück dazu, das Wärme misst. Zieht die dritte Ziffer ab und zählt die erste dazu.'];
+const HAT = ['rote', 'blaue', 'grüne'], SCARF = ['einen gelben Schal', 'einen gestreiften Schal', 'keinen Schal'];
+function teddyClue(r) {
+  const T = G.TEDDY.r, one = (v, i) => [`trägt eine ${HAT[v]} Mütze`, `trägt ${SCARF[v]}`, `hat ${v} ${v > 1 ? 'Knöpfe' : 'Knopf'} auf dem Bauch`, v ? 'winkt' : 'winkt nicht'][i];
+  const at = ['direkt links davon', 'direkt darüber', 'direkt rechts davon', 'direkt darunter'][r], q = T[2][2][r];
+  return [`Erster Teddy: Er ${one(T[0][2][r], r)}.`, `Zweiter Teddy: Der Teddy ${at} ${one(T[1][2][r], r)}.`,
+    'Dritter Teddy: ' + [`Er hat ${q ? 'gleich viele' : 'nicht gleich viele'} Knöpfe wie der Teddy ${at}.`, `Seine Mütze hat ${q ? 'die gleiche' : 'eine andere'} Farbe als beim Teddy ${at}.`, `Beim Schal ist er ${q ? 'genau gleich angezogen wie' : 'anders angezogen als'} der Teddy ${at}.`, q ? `Er und der Teddy ${at} winken beide, oder beide winken nicht.` : `Von ihm und dem Teddy ${at} winkt genau einer.`][r]];
+}
+function postClue([t, a, b]) {
+  const adj = ['rote', 'grüne', 'blaue', 'goldene', 'weisse'], cap = s => s[0].toUpperCase() + s.slice(1);
+  const nom = ([k, v]) => k === 0 ? `das ${adj[v]} Paket` : k === 1 ? `das Paket für ${PWHO[v]}` : `das Paket mit ${PIN[v][2]}`;
+  const dat = ([k, v]) => k === 0 ? `dem ${adj[v]}n Paket` : k === 1 ? `dem Paket für ${PWHO[v]}` : `dem Paket mit ${PIN[v][2]}`;
+  if (t === 'same') return a[0] === 0 && b[0] === 1 ? `${cap(nom(a))} ist für ${PWHO[b[1]]}.` : a[0] === 0 ? `Im ${adj[a[1]]}n Paket steckt ${PIN[b[1]][1]}.` : `Für ${PWHO[a[1]]} ist ${PIN[b[1]][1]} bestimmt.`;
+  if (t === 'end') return `${cap(nom(a))} steht ganz aussen.`;
+  if (t === 'gap') return `Zwischen ${dat(a)} und ${dat(b)} steht genau ein anderes.`;
+  return `${cap(nom(a))} ${{ next: 'steht direkt neben', lft: 'steht direkt links neben', far: 'steht irgendwo links von', not: 'ist ein anderes als' }[t]} ${t === 'not' ? nom(b) : dat(b)}.`;
+}
+
+/* ---------- Zustand ---------- */
+const KEY = 'nacht-der-fallen-familie';
+let S = { v: 'start', step: 0, sec: 0, tips: {}, times: {}, skip: {}, story: 0, role: -1, open: [], tab: 0 };
+const fresh = JSON.stringify(S);
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} self.claude?.hot?.snapshot?.(() => S); }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+function go(v, more) { Object.assign(S, { v }, more); save(); render(); }
+
+/* ---------- Ton ---------- */
+let paused = false, ac, out, sound = true, bar = 0;
+function wake() { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (!out) { out = ac.createGain(); out.connect(ac.destination); } ac.resume(); } catch (e) {} }
+function tone(f, at = 0, d = .3, type = 'triangle', vol = .2, to, dest) {
+  if (!ac || !sound) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(dest || out); o.start(t); o.stop(t + d + .05);
+}
+const bell = (k, at = 0) => { tone(HZ[k], at, .9, 'sine', .28); tone(HZ[k] * 2.76, at, .35, 'sine', .07); };
+const ding = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .4));
+const oops = () => { if (!still) $('.puz')?.animate([0, -12, 10, -6, 4, 0].map(x => ({ transform: `translateX(${x}px)` })), 380); tone(220, 0, .25, 'sawtooth', .1, 130); tone(150, .22, .35, 'sawtooth', .1, 80); };
+const click = () => tone(700, 0, .06, 'square', .05);
+const boing = () => { tone(160, 0, .35, 'square', .12, 900); tone(900, .3, .4, 'triangle', .15, 120); };
+/* Hintergrundmusik: läuft ohne Unterbruch und wird im Voraus geplant.
+   Glockenmotiv von Mykola Leontowytsch (1916), im Wechsel mit eigenen Begleitungen, damit es nicht eintönig wird. */
+let mg, nextT = 0, duck = 0;
+const BASS = [196, 174.6, 155.6, 146.8], ARP = [[392, 466.2, 587.3], [349.2, 440, 523.3], [311.1, 392, 466.2], [293.7, 370, 440]];
+function music() {
+  if (!ac || !out || S.v === 'phone') return;
+  if (!mg) { mg = ac.createGain(); mg.connect(out); }
+  const quiet = Date.now() < duck ? .12 : S.v === 'room' && S.step === 3 ? .45 : 1; // beim Glockenrätsel nur leiser
+  mg.gain.setTargetAtTime(quiet, ac.currentTime, .15);
+  if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+  while (nextT < ac.currentTime + 2.5) {
+    const at = nextT - ac.currentTime, k = (bar >> 1) % 4, part = (bar >> 4) % 4, b = BASS[k], n = (f, t, d, type, v) => tone(f, at + t, d, type, v, 0, mg);
+    if (part !== 2) [[466.2, 0], [440, .4], [466.2, .6], [392, .8]].forEach(([f, t]) => n(f * (part === 3 ? 2 : 1), t, .4, 'triangle', part === 3 ? .018 : .034));
+    if (part > 0) ARP[k].concat(ARP[k][1]).forEach((f, q) => n(f, q * .3, .5, 'sine', part === 2 ? .045 : .022));
+    n(b, 0, 1.25, 'sine', .05); if (part % 2) n(b * 1.5, .6, .7, 'sine', .022);
+    nextT += 1.2; bar++;
+  }
+}
+setInterval(music, 300);
+
+/* ---------- Zeichnungen ---------- */
+const BEAT = `<ellipse cx="0" cy="0" rx="46" ry="8" fill="#0004"/><path class="l1" d="M-14-70L-20-6h-14" stroke="#28343a" stroke-width="18" fill="none"/><path class="l2" d="M14-70L18-6h16" stroke="#1c262b" stroke-width="18" fill="none"/><path d="M-30-160h60l8 100h-76z" fill="#3f6f6a"/><path d="M4-160h26l8 100H6z" fill="#2f5551"/><path d="M26-148l38 42" stroke="#2f5551" stroke-width="17" stroke-linecap="round"/><path d="M58-150l14 60" stroke="#cfd8da" stroke-width="7" stroke-linecap="round"/><ellipse cx="4" cy="-188" rx="23" ry="31" fill="#f0c19c"/><path d="M27-186l14 8-14 5z" fill="#dc9d77"/><circle cx="14" cy="-196" r="4" fill="#10262a"/><path d="M5-168q9-7 17 0" stroke="#10262a" stroke-width="4" fill="none"/><path d="M-21-198q2-30 26-30 22 0 23 24z" fill="#d9a13a"/><circle cx="-18" cy="-187" r="10" fill="#e8483c"/>`;
+const SEPP = `<ellipse cx="0" cy="0" rx="48" ry="8" fill="#0004"/><path class="l1" d="M-14-34v28h-12" stroke="#4b3527" stroke-width="18" fill="none"/><path class="l2" d="M16-34v28h12" stroke="#37271c" stroke-width="18" fill="none"/><ellipse cx="0" cy="-66" rx="44" ry="42" fill="#7a5fa0"/><path d="M8-107a44 42 0 010 83q28-40 0-83z" fill="#5f4882"/><path d="M-34-78q-34 6-28 40" stroke="#5f4882" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M-74-46q-22 48 16 46 34 0 14-46z" fill="#c9b28a"/><circle cx="8" cy="-118" r="28" fill="#f0c19c"/><circle cx="36" cy="-114" r="9" fill="#e58b6f"/><circle cx="20" cy="-124" r="4" fill="#10262a"/><path d="M10-104q9 7 17 1" stroke="#10262a" stroke-width="4" fill="none"/><path d="M-20-124q-2-28 26-28 24 0 30 22z" fill="#e8483c"/><path d="M-6-148q-26-14-36 14" stroke="#e8483c" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="-42" cy="-130" r="9" fill="#fff"/>`;
+const tree = (x, y, s, lit) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0v-28H9V0z" fill="#5a3520"/><path d="M0-210q18 40 44 62-14 4-20 2 16 30 42 48-14 6-24 4 14 34 38 56-80 30-160 0 24-22 38-56-10 2-24-4 26-18 42-48-6 2-20-2 26-22 44-62z" fill="#1d6b4a"/><path d="M0-210q18 40 44 62-14 4-20 2 16 30 42 48-14 6-24 4 14 34 38 56-40 15-70 14z" fill="#15533a"/>${lit ? '<path d="M-40-110q40 24 66 6M-56-52q60 24 104 4" fill="none" stroke="#ffd56b" stroke-width="5" stroke-dasharray="1 15" stroke-linecap="round" class="twk"/><path d="M0-236l7 16 17 1-13 11 4 17-15-9-15 9 4-17-13-11 17-1z" fill="#ffd56b"/>' : '<path d="M0-210q12 28 26 44-26 10-52 0 14-16 26-44z" fill="#f1f8f5"/>'}</g>`;
+const present = (x, y, w, h, c, r) => `<g transform="translate(${x} ${y})"><path d="M0 0h${w}v${h}H0z" fill="${c}"/><path d="M${w * .6} 0h${w * .4}v${h}h${-w * .4}z" fill="#0002"/><path d="M${w * .42} 0h${w * .16}v${h}h${-w * .16}z" fill="${r}"/><path d="M${w / 2} 0q${-w * .35}-${h * .5}-${w * .3} 0 0 0 ${w * .3} 0 ${w * .35}-${h * .5} ${w * .3} 0z" fill="${r}"/></g>`;
+const flakes = Array.from({ length: 34 }, (_, i) => `<circle class="flake" cx="${(i * 397) % 1600}" cy="${still ? (i * 211) % 800 : 0}" r="${2 + i % 4}" fill="#fff" opacity=".8" style="animation-duration:${8 + i * 7 % 9}s;animation-delay:-${i * 1.7 % 16}s"/>`).join('');
+const HR = [ // Raum: x, y, Breite, Höhe, Wand, Einrichtung
+  [488, 165, 804, 233, '#8a6244', () => `<path d="M40 60q90 54 190 0t200 0" fill="none" stroke="#2c3b42" stroke-width="4"/>${(S.step > 0 ? LAMPS : ['Gold', 'Violett', 'Weiss', 'Grün', 'Rot', 'Blau']).map((c, i) => `<ellipse cx="${65 + i * 68}" cy="${84 - (i % 2) * 8}" rx="11" ry="17" class="${S.step > 0 ? 'twk' : ''}" style="animation-delay:-${i * .37}s" fill="${COL.find(q => q[0] === c)[1]}"/>`).join('')}<path d="M40 96h90v32H40z" fill="#c08a52"/><path d="M360 100h80v28h-80z" fill="#b57840"/>`],
+  [446, 532, 296, 134, '#3f9e95', () => '<path d="M20 74h130v46H20z" fill="#f1e3cf"/><path d="M12 64h146v12H12z" fill="#6d4a2c"/><path d="M52 28h60v36H52z" fill="#c8322b"/><path d="M44 22h76v10H44z" fill="#8f1f22"/><path d="M185 26h66v94h-66z" fill="#dfe9e6"/><path d="M185 64h66" stroke="#8aa" stroke-width="5"/>'],
+  [446, 398, 296, 134, '#5f97c2', () => '<path d="M16 84h120v24H16zM16 60h12v60H16z" fill="#c8322b"/><path d="M30 72h34v14H30z" fill="#fff"/><path d="M160 76h96v9h-96z" fill="#6d4a2c"/><circle cx="184" cy="56" r="14" fill="#b97a48"/><circle cx="174" cy="42" r="6" fill="#8d5630"/><circle cx="194" cy="42" r="6" fill="#8d5630"/><path d="M214 50h26v26h-26z" fill="#ffcf4d"/><path d="M160 116l20-26 20 26z" fill="#43b86a"/>'],
+  [742, 532, 296, 134, '#c4483f', () => `${tree(226, 118, .5, 1)}${present(168, 94, 34, 24, '#3f9e95', '#ffd56b')}<path d="M26 72h110v46H26z" fill="#345f73"/><path d="M16 58h26v60H16zM122 58h26v60h-26z" fill="#274a5b"/><path d="M56 18h54v32H56z" fill="#ffd56b"/>`],
+  [1038, 398, 296, 134, '#59aebf', () => [40, 74, 108, 136].map((x, i) => `<circle class="bub" cx="${x}" cy="62" r="${7 + i % 3 * 3}" fill="#fff" style="animation-delay:-${i * .7}s"/>`).join('') + '<path d="M20 70h140q0 46-34 46H54Q20 116 20 70z" fill="#fff"/><path d="M12 62h156v12H12z" fill="#dfe9e6"/><path d="M150 62V26h-22v10" fill="none" stroke="#8d9aa0" stroke-width="7"/><path d="M196 76h54v14h-54zM216 90h14v28h-14z" fill="#fff"/><circle cx="223" cy="40" r="20" fill="#d5f3ff" stroke="#fff" stroke-width="5"/>'],
+  [742, 398, 296, 134, '#8a744a', () => `<path d="M14 14h170v104H14z" fill="#5b3a20"/>${[0, 1, 2].map(r => Array.from({ length: 11 }, (_, i) => `<path d="M${22 + i * 14} ${22 + r * 32}h11v24h-11z" fill="${['#c8322b', '#ffcf4d', '#3a8a55', '#2f6fb0', '#f1f8f5'][(i + r * 2) % 5]}"/>`).join('')).join('')}<path d="M204 66h52v52h-52z" fill="#8f1f22"/><path d="M196 50h14v68h-14z" fill="#6e1a1c"/>`],
+  [890, 666, 222, 134, '#5f7882', () => `<path d="M12 60h178v8H12z" fill="#6d4a2c"/>${junk(1, 0, -16)}${junk(3, 90, -18)}<g transform="translate(60 50) scale(.75)"><g class="drive"><path d="M14 64l8-26h36l16 18 14 4v14H14z" fill="#e8483c"/><circle cx="32" cy="74" r="11" fill="#f1f8f5"/><circle cx="70" cy="74" r="11" fill="#f1f8f5"/></g></g>`],
+  [668, 666, 222, 134, '#b07a4a', () => '<path d="M14 74h172v12H14zM24 86h14v32H24zM162 86h14v32h-14z" fill="#5b3a20"/><path d="M60 58h80v16H60z" fill="#fdfcf6"/><path d="M40 16v28M34 16h22M90 16v32M84 16h12" stroke="#cfd8da" stroke-width="7"/><path d="M130 14h40v12h-28v26h-12z" fill="#ffcf4d"/>'],
+  [1038, 532, 296, 134, '#a3657c', () => `${present(24, 80, 56, 38, '#c8322b', '#fff')}${present(94, 72, 60, 46, '#2f6fb0', '#ffd56b')}${present(170, 84, 44, 34, '#e8b93a', '#c8322b')}<path d="M24 22h70v34H24zM110 22h70v34h-70z" fill="#6d4a2c"/><path d="M34 30h50v20H34z" fill="#fff"/><path d="M34 30l25 12 25-12" stroke="#8d9aa0" stroke-width="3" fill="none"/>`],
+  [1112, 666, 222, 134, '#686d88', () => '<g class="hum"><path d="M24 40q0-20 30-20t30 20v78H24zM112 40q0-20 30-20t30 20v78h-60z" fill="#c8322b"/><path d="M112 40q0-20 30-20t30 20v78h-60z" fill="#2f6fb0"/><circle cx="54" cy="64" r="16" fill="#fff"/><circle cx="142" cy="64" r="16" fill="#fff"/><path d="M54 20V8h88v12M84 90h28" stroke="#cfd8da" stroke-width="7" fill="none"/></g>'],
+  [446, 666, 222, 134, '#7c5180', () => '<path d="M16 16h72v102H16z" fill="#6d4a2c"/><circle cx="78" cy="70" r="5" fill="#ffd56b"/><path d="M108 74h82v44h-82z" fill="#6d4a2c"/><path d="M118 38h62v36h-62z" fill="#123"/><circle cx="136" cy="56" r="9" fill="#ffd56b"/><path d="M170 38l12-24" stroke="#cfd8da" stroke-width="4"/>']];
+const hroom = i => {
+  const [x, y, w, h, wall, f] = HR[i], c = S.step > i ? (S.v === 'house' && i === S.step - 1 ? 'on fresh' : 'on') : S.step === i && S.v === 'house' ? 'now' : '', b = i ? `M0 0h${w}v${h}H0z` : `M${w / 2} 0L${w} ${h}H0z`, dx = i ? (i === 1 || i === 2 || i === 3 || i === 4 || i === 5 || i === 8 ? 11 : 10) : 162, dy = i ? 4 : 93;
+  return `<g transform="translate(${x} ${y})"><g class="room ${c}" ${c === 'now' ? `tabindex="0" role="button" aria-label="${ROOMS[i].n} betreten"` : ''}><path d="${b}" fill="${wall}"/><path d="${i ? `M0 ${h - 12}h${w}v12H0z` : `M20 ${h - 12}H${w - 20}L${w} ${h}H0z`}" fill="#0003"/><g transform="translate(${dx} ${dy})">${f()}</g><path class="dark" d="${b}"/><path class="frame" d="${b}" fill="none" stroke="#f1e3cf" stroke-width="9" stroke-linejoin="round"/></g></g>`;
+};
+const fit = () => innerWidth > 760 && innerWidth / innerHeight < 1.78 ? 'xMidYMax meet' : 'xMidYMax slice';
+addEventListener('resize', () => $('.poster[data-key]>svg')?.setAttribute('preserveAspectRatio', fit()));
+function house() {
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="${fit()}" role="img" aria-label="Verschneites Haus im Querschnitt"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#082a30"/><stop offset="1" stop-color="#2b7a7c"/></linearGradient></defs>
+  <path d="M0-1200h1600V0H0z" fill="#082a30"/><path d="M0 0h1600v900H0z" fill="url(#sk)"/><circle cx="250" cy="150" r="62" fill="#f6f1d4"/><circle cx="276" cy="136" r="54" fill="#0f3c42"/>
+  <g class="hill"><path d="M0 500Q260 350 560 480T1130 520 1600 560V900H0z" fill="#4f9c9a"/><g transform="translate(60 452) scale(.62)"><path d="M0-90h150l54 44v42H0z" fill="#46545b"/><path d="M112-78h34l38 34h-72z" fill="#a9ddd0"/><path d="M204-34l130-20v62l-130-26z" fill="#ffd56b" opacity=".35" class="beam"/><circle cx="42" cy="-4" r="21" fill="#10262a"/><circle cx="162" cy="-4" r="21" fill="#10262a"/><path d="M-6-96q80-18 160 0v10H-6z" fill="#fff"/></g>
+  <g class="sneak"><g transform="translate(${262 + S.step * 20} ${446 + S.step * 2}) scale(.5)"><g class="creep">${SEPP}</g></g><g transform="translate(${322 + S.step * 20} ${448 + S.step * 2}) scale(.5)"><g class="creep" style="animation-delay:-.6s">${BEAT}</g></g></g></g><path d="M0 690Q330 590 700 680T1600 660V900H0z" fill="#bfe0da"/>
+  ${tree(70, 700, 1)}
+  <g transform="translate(200 0)"><path d="M430 905V330L890 90 1350 330V905z" fill="#8f1f22"/>
+  <path d="M385 372L890 62l505 310-28 34L890 116 413 406z" fill="#f1f8f5"/><path d="M413 406l477-290 477 290 6-8v16L890 134 407 414v-16z" fill="#a9ccc8"/>
+  <path d="M1130 118h74v130l-74-46z" fill="#6e2424"/><path d="M1120 104h94v24h-94z" fill="#f1f8f5"/>${[0, 1, 2, 3].map(i => `<circle class="puff" cx="1167" cy="92" r="20" fill="#dfe9e6" style="animation-delay:-${i * 1.25}s"/>`).join("")}
+  ${HR.map((_, i) => hroom(i)).join('')}</g>
+  <path d="M0 800q240-34 480-6 420 20 880-4 140-10 240 6v104H0z" fill="#f1f8f5"/><path d="M0 850q500-40 1600 0v50H0z" fill="#cfe6e1"/>
+  ${flakes}</svg>`;
+}
+
+/* ---------- Ansichten Fernseher ---------- */
+const STORY = [
+  ['Alle weg. Ausser euch.', 'Heiligabend, tiefer Schnee. Die Verwandtschaft ist abgereist, und irgendjemand hat euch im grossen Haus vergessen.'],
+  ['Vor dem Haus steht ein Lieferwagen.', 'Der lange Beat und der kleine Sepp sind die ungeschicktesten Einbrecher weit und breit. Unter dem Baum liegt ein ganz besonderes Geschenk, und genau das wollen sie.'],
+  ['Euer Haus, eure Fallen.', `In ${MINUTEN} Minuten steigen sie ein. Elf Räume, elf Rätsel: Aus jedem entsteht eine Falle. Allein schafft das niemand: Jedes Handy kennt nur einen Teil der Lösung.`]
+];
+function render() {
+  const phone = S.v === 'phone';
+  document.documentElement.classList.toggle('tv', !phone);
+  $('#bar').hidden = phone || ['start', 'story', 'pair', 'caught', 'gift', 'voucher', 'stats'].includes(S.v);
+  $('#tip').hidden = $('#skip').hidden = S.v !== 'room'; $('#bag').hidden = !S.step || S.step >= HOUSE; $('#dlg').hidden = true; paused = false; onkeydown = null; tick();
+  ({ start, story, pair, house: hub, room, caught, gift, voucher, stats, phone: phoneView })[S.v]();
+  scrollTo(0, 0);
+}
+/* Haus nur neu zeichnen, wenn sich daran etwas ändert. Sonst laufen die Animationen weiter. */
+function scene(card) {
+  const key = (S.v === 'house' ? 'h' : 'v') + S.step, old = $('.poster[data-key]');
+  if (old?.dataset.key !== key) app.innerHTML = `<section class="poster" data-key="${key}">${house()}<div class="card"></div></section>`;
+  $('.poster .card').innerHTML = card;
+}
+function start() {
+  const old = load(), more = old && !['start', 'phone'].includes(old.v) && old.sec > 0;
+  scene(`<h1>Die Nacht der Fallen</h1><p>Eure Familie, ein verschneites Haus und zwei Einbrecher, die keine Ahnung haben, was sie erwartet.</p><div class="row"><button class="go" id="tv">Am Fernseher starten</button><button id="hd">Ich bin ein Handy</button>${more ? '<button class="quiet" id="more">Weiterspielen</button>' : ''}</div><p class="small">Etwa 60 Minuten. Legt Papier und Stift bereit.</p>`);
+  $('#tv').onclick = () => { wake(); ding(); const p = S.role, o = S.open; S = JSON.parse(fresh); S.role = p; S.open = o; go('story'); };
+  $('#hd').onclick = () => { wake(); go('phone'); };
+  if (more) $('#more').onclick = () => { wake(); S = Object.assign(JSON.parse(fresh), old); render(); };
+}
+function story() {
+  const [h, t] = STORY[S.story];
+  scene(`<h2>${h}</h2><p>${t}</p><div class="row"><button class="go" id="nx">Weiter</button></div>`);
+  $('#nx').onclick = () => { click(); S.story < 2 ? go('story', { story: S.story + 1 }) : go('pair'); }; $('#nx').focus();
+}
+function pair() {
+  const q = QR ? `<div id="qr"><svg viewBox="0 0 ${QRN} ${QRN}" shape-rendering="crispEdges" role="img" aria-label="QR-Code zum Handyteil"><path d="${QR}" fill="#000"/></svg></div>` : '<div></div>';
+  app.innerHTML = `<section class="pair">${q}<div style="display:grid;gap:1.3rem"><h1>Holt eure Handys</h1><ol><li>QR-Code scannen${LINK ? ` oder <span class="link">${LINK}</span> öffnen` : ''}.</li><li>«Ich bin ein Handy» antippen, falls die Frage kommt.</li><li>Jede Person wählt eine andere Rolle. Weniger als vier Handys? Dann übernimmt eines mehrere Rollen.</li></ol><div class="roles">${ROLES.map((r, i) => `<div>${roleIcon(i)}${r.n}</div>`).join('')}</div><p>In jedem Raum steht hier ein Funkwort. Tippt es auf dem Handy ein, dann seht ihr euren Hinweis. Vorlesen ist erlaubt, Handy zeigen nicht!</p><div class="row"><button class="go" id="nx">Alle bereit, Zeit läuft!</button></div></div></section>`;
+  $('#nx').onclick = () => { ding(); go('house'); };
+}
+function hub() {
+  const r = ROOMS[S.step], k = S.step - 1;
+  scene(`${k < 0 ? '<h2>Zuerst auf den Dachboden</h2><p>Dort oben liegt etwas, das leuchtet und das man herrlich quer durch den Gang spannen kann.</p>' : `<h2>${S.step} von ${HOUSE} Räumen geschafft</h2><p>${ROOMS[k].done}</p><div class="found">${findSvg(k)}<p><strong>Fundstück: ${FIND[k][0]}</strong><br>Darauf steht die Zahl ${FIND[k][1]}.</p></div>`}<div class="row"><button class="go" id="nx">Weiter: ${r.n}</button></div>`);
+  const f = () => { click(); go('room'); };
+  $('#nx').onclick = f; const g = $('.room.now'); if (g) { g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter') f(); }; }
+}
+function caught() {
+  app.innerHTML = `<section class="poster"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Die Einbrecher zappeln in den Fallen"><path d="M0 0h1600v900H0z" fill="#a63a35"/>${Array.from({ length: 19 }, (_, i) => `<path d="M${i * 86} 0h30v760h-30z" fill="#9a322f"/>`).join('')}<path d="M0 740h1600v160H0z" fill="#6d4a2c"/><path d="M0 726h1600v22H0z" fill="#f1e3cf"/>
+  <g class="drop"><path d="M700-900V0L900 190 1110 0V-900" fill="none" stroke="#10262a" stroke-width="7"/><g class="wob" style="transform-origin:900px 120px"><path d="M900 120v90" stroke="#10262a" stroke-width="7"/><g transform="translate(900 210) scale(1.5 -1.5)">${BEAT}</g>${LAMPS.map((c, i) => `<circle cx="${850 + i * 22}" cy="${330 + (i % 3) * 34}" r="15" fill="${COL.find(q => q[0] === c)[1]}"/>`).join('')}<path d="M838 326q60 60 126 0M838 400q60 50 126 0" fill="none" stroke="#10262a" stroke-width="5"/></g></g>
+  <path d="M1040 760q40-50 150-34 190-26 250 20 30 60-120 62-260 24-280-48z" fill="#d98a1f"/><g class="slide"><g class="wob" style="transform-origin:1240px 750px;animation-duration:.5s"><g transform="translate(1240 752) scale(1.7)">${SEPP}<path d="M-20-96q24 16 48 2M-30-60q30 14 60 0" stroke="#10262a" stroke-width="7" opacity=".55" fill="none"/></g></g></g><path d="M1120 766q60-30 130-8t120-6" stroke="#ffd56b" stroke-width="12" fill="none" stroke-linecap="round"/>${tree(1500, 750, 1.5, 1)}</svg>
+  <div class="card"><h2>Rumpel, kleb, dong!</h2><p>Alle elf Fallen haben zugeschnappt. Beat baumelt in der Lichterkette, Sepp klebt im Sirup, und die Polizei ist unterwegs.</p><p>Nur: Das besondere Geschenk ist weg. Sepp grinst. «Das liegt im alten Tresor. Und den haben wir dreifach verschlossen!»</p><div class="row"><button class="go" id="nx">Zum Tresor</button></div></div></section>`;
+  [0, .25, .5].forEach(t => setTimeout(boing, t * 1000)); $('#nx').onclick = () => { click(); go('room'); };
+}
+function room() {
+  const r = ROOMS[S.step];
+  app.innerHTML = `<section class="stage" style="--w:${r.wall};--f:${r.floor}"><div class="doors"><i class="a"></i><i class="b"></i></div><div class="head"><div><h2>${r.n}</h2><p>${r.t}</p></div><div class="code">Funkwort<strong>${r.w}</strong></div></div><div class="puz"></div><div class="foot"><p id="msg" aria-live="polite">Funkwort auf den Handys eintippen und Hinweise austauschen.</p>${r.go ? `<button class="go" id="act">${r.go}</button>` : ''}</div></section>`;
+  r.f($('.puz'), $('#act'));
+}
+function burst() {
+  if (still) return;
+  for (let i = 0; i < 26; i++) { const e = document.createElement('i'), a = i / 26 * 6.28, d = 220 + i * 67 % 300; e.className = 'star'; e.style.color = COL[i % 6][1]; e.innerHTML = sym('C'); app.append(e);
+    e.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d * 1.5}px,${Math.sin(a) * d}px) rotate(${i * 50}deg) scale(1.3)`, opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => e.remove(); }
+}
+const say = t => { $('#msg').textContent = t; };
+function solved() {
+  ding(); say('Geschafft!'); $('.puz').classList.add('win'); burst(); $$('.puz button,.foot button,.puz input').forEach(b => b.disabled = true); onkeydown = null;
+  const s = S.step; setTimeout(() => { if (S.v === 'room' && S.step === s) forward(s); }, 1700);
+}
+function forward(s) { go(s + 1 === ROOMS.length ? 'gift' : s + 1 === HOUSE ? 'caught' : s < HOUSE ? 'house' : 'room', { step: s + 1 }); }
+function lamps(p, act) {
+  const st = [0, 1, 2, 3, 4, 5]; let pick = -1;
+  const draw = on => {
+    p.innerHTML = `<div style="width:min(100%,60rem);text-align:center"><svg class="bulbs" viewBox="0 0 900 300"><path d="M0 40Q450 190 900 40" fill="none" stroke="#17262b" stroke-width="9"/>${st.map((c, i) => { const x = 85 + i * 146, y = 62 + 52 * (1 - ((x - 450) / 450) ** 2); return `<g class="bulb" data-i="${i}" tabindex="0" role="button" aria-label="Platz ${i + 1}: ${COL[c][0]}" transform="translate(${x} ${y})"><path d="M-17-8h34v34h-34z" fill="#17262b"/>${on ? `<circle cy="74" r="72" fill="${COL[c][1]}" opacity=".25"/>` : ''}<path d="M-20 26h40q26 44 0 78-20 22-40 0-26-34 0-78z" fill="${COL[c][1]}" stroke="${pick === i ? '#fff' : '#17262b'}" stroke-width="${pick === i ? 9 : 4}"/><path d="M-12 44q-10 22 0 44" stroke="#fff" stroke-width="6" opacity=".6" fill="none" stroke-linecap="round"/><text y="150" text-anchor="middle" fill="#fff" font-weight="900" font-size="25">${COL[c][0]}</text></g>`; }).join('')}</svg><p style="margin:auto;font-weight:700">Klickt zwei Lampen an, um sie zu tauschen.</p></div>`;
+    $$('.bulb', p).forEach(b => { const f = () => { const i = +b.dataset.i; click(); if (pick < 0) pick = i; else { [st[i], st[pick]] = [st[pick], st[i]]; pick = -1; } draw(); $$('.bulb', p)[i].focus(); }; b.onclick = f; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
+  };
+  draw();
+  act.onclick = () => { const n = st.filter((c, i) => COL[c][0] === LAMPS[i]).length; if (n === 6) { draw(1); solved(); } else { oops(); say(`Bzzzt! ${n === 1 ? 'Eine Lampe hängt' : (n || 'Keine') + ' Lampen hängen'} richtig. Vergleicht nochmals eure Regeln.`); } };
+}
+function cook(p, act) {
+  const st = [0, 0, 0, 0, 0];
+  p.innerHTML = `<div class="jars">${FOOD.map((f, i) => `<div class="jar">${f[0]}<svg viewBox="0 0 120 170" aria-hidden="true"><path d="M18 34h84v118q0 14-14 14H32q-14 0-14-14z" fill="#d5f3ff" opacity=".35"/><path class="fill" d="" fill="${f[1]}"/><path d="M28 44v104" stroke="#fff" stroke-width="7" opacity=".5" stroke-linecap="round"/><path d="M12 12h96v24H12z" fill="#c8322b"/><path d="M12 28h96v8H12z" fill="#8f1f22"/></svg><div class="row"><button data-i="${i}" data-d="-1" aria-label="Weniger ${f[0]}">−</button><span class="n">0</span><button data-i="${i}" data-d="1" aria-label="Mehr ${f[0]}">+</button></div></div>`).join('')}</div>`;
+  const upd = () => $$('.jar', p).forEach((j, i) => { $('.n', j).textContent = st[i]; const h = st[i] * 12; $('.fill', j).setAttribute('d', h ? `M20 ${164 - h}h80v${h - 12}q0 12-12 12H32q-12 0-12-12z` : ''); });
+  p.onclick = e => { const b = e.target.closest('button'); if (!b) return; click(); const i = +b.dataset.i; st[i] = Math.max(0, Math.min(9, st[i] + +b.dataset.d)); upd(); say(`Im Topf: ${st.reduce((a, c) => a + c)} Löffel.`); };
+  act.onclick = () => { if (FOOD.every((f, i) => f[2] === st[i])) solved(); else { oops(); say('Pfui, das wird Suppe statt Sirup. Stimmen wirklich alle vier Regeln?'); } };
+}
+function bells(p, act) {
+  let pos = 0; const full = SONG.join('');
+  p.innerHTML = `<div style="width:100%;display:grid;justify-items:center"><div class="bells">${'CDEFGA'.split('').map((k, i) => { const s = 1 - i * .085; return `<button data-k="${k}" aria-label="Glocke ${i + 1}"><svg viewBox="0 0 120 190"><path d="M60 0v34" stroke="#2c1a12" stroke-width="7"/><g transform="translate(60 26) scale(${s})"><path d="M0 0c40 0 42 46 45 88l13 26H-58l13-26C-42 46-40 0 0 0z" fill="#ffcf4d"/><path d="M10 0c30 6 32 48 35 88l13 26H18C26 70 26 30 10 0z" fill="#dca032"/><circle cy="122" r="14" fill="#8f1f22"/><g transform="translate(-26 36) scale(.82)" fill="#6e2424"><path d="${SYM[k]}"/></g></g></svg></button>`; }).join('')}</div><div class="dots"></div></div>`;
+  const dots = () => { let n = 0; $('.dots', p).innerHTML = SONG.map(g => '<span>' + [...g].map(k => `<i class="${n++ < pos ? 'y' : ''}">${n <= pos ? sym(k) : ''}</i>`).join('') + '</span>').join(''); };
+  dots();
+  const hit = k => { const b = $(`[data-k=${k}]`, p); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); };
+  p.onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k; duck = Math.max(duck, Date.now() + 1500); bell(k); hit(k);
+    if (full[pos] === k) { pos++; dots(); if (pos === full.length) setTimeout(() => { if (S.v === 'room' && S.step === 3) solved(); }, 500); else say(`${pos} von ${full.length} Tönen richtig.`); }
+    else { let a = 0; for (const g of SONG) { if (a + g.length > pos) break; a += g.length; } pos = a; dots(); setTimeout(oops, 200); say('Falscher Ton! Diese Gruppe beginnt von vorne.'); } };
+  act.onclick = () => { let t = 0; act.disabled = true; duck = Date.now() + 9500; SONG.forEach(g => { [...g].forEach((k, i) => { tone(HZ[k] / 2, t, .5, 'square', .06); tone(HZ[k], t, .4, 'sine', .12); t += i === g.length - 1 ? .8 : .36; }); }); say('Das Radio spielt die Melodie …'); setTimeout(() => { act.disabled = false; }, t * 1000); };
+}
+const cells = f => MAZE.flatMap((r, y) => [...r].map((c, x) => f(c, x, y))).join('');
+const grid = extra => `<svg viewBox="0 0 ${MW * 100} ${MH * 100}" role="img" aria-label="Kellerplan">${cells((c, x, y) => `<path d="M${x * 100 + 3} ${y * 100 + 3}h94v94h-94z" fill="${(x + y) % 2 ? '#1d2b31' : '#24353c'}"/>`)}<g transform="translate(${MW * 100 - 100} 0)"><path d="M28 22h44v62H28z" fill="#43b86a"/><path d="M40 12h20v10H40z" fill="#cfd8da"/><path d="M54 30L38 56h11l-4 20 17-27H51z" fill="#fff"/></g>${extra}</svg>`;
+const car = '<path d="M14 64l8-26h36l16 18 14 4v14H14z" fill="#e8483c"/><path d="M28 44h24l12 14H24z" fill="#d5f3ff"/><circle cx="32" cy="74" r="11" fill="#f1f8f5"/><circle cx="70" cy="74" r="11" fill="#f1f8f5"/>';
+function maze(p) {
+  let x = 0, y = 5, n = 0, hold = false;
+  p.innerHTML = `<div class="maze">${grid('<g id="bang"></g><g id="car">' + car + '</g>')}<div class="pad"><i></i><button data-m="0,-1" aria-label="Hoch">▲</button><i></i><button data-m="-1,0" aria-label="Links">◀</button><i></i><button data-m="1,0" aria-label="Rechts">▶</button><i></i><button data-m="0,1" aria-label="Runter">▼</button><i></i></div></div>`;
+  const put = () => { $('#car').style.transform = `translate(${x * 100}px,${y * 100}px)`; }; put();
+  say('Steuert mit den Pfeiltasten oder den Knöpfen.');
+  const move = (dx, dy) => { if (hold) return; const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= MW || Y >= MH) return; x = X; y = Y; put(); const c = MAZE[y][x], k = 'ABCD'.indexOf(c); click();
+    if (k >= 0) { hold = true; n++; boing(); $('#bang').innerHTML = junk(k, x * 100, y * 100); say(`Rums! ${JUNK[k]}! Das Auto rollt zurück zum Start.${n > 4 ? ' Zeichnet den Weg doch kurz auf Papier.' : ''}`); setTimeout(() => { x = 0; y = 5; hold = false; if ($('#car')) { $('#car').classList.add('back'); put(); setTimeout(() => $('#car')?.classList.remove('back'), 700); $('#bang').innerHTML = ''; } }, 1100); }
+    else if (c === 'Z') { hold = true; solved(); } };
+  $$('.pad button', p).forEach(b => b.onclick = () => move(...b.dataset.m.split(',').map(Number)));
+  onkeydown = e => { const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (m && $('#dlg').hidden) { e.preventDefault(); move(...m); } };
+}
+function cipher(p, act) { answer(p, act, WORD, `<h3>«Beat an Sepp: Wir kommen durch den …»</h3><div class="glyphs">${[...WORD].map(glyph).join('')}</div>`, 'Schaut nochmals auf die Punkte.'); }
+function teddies(p) {
+  const T = G.TEDDY; let n = 0;
+  const bear = (a, i) => { const [m, s, k, w] = [...a].map(Number), x = i % 7 * 100 + 50, y = (i / 7 | 0) * 118 + 62; return `<g class="bear" data-i="${i}" tabindex="0" role="button" aria-label="Teddy Reihe ${(i / 7 | 0) + 1}, Platz ${i % 7 + 1}" transform="translate(${x} ${y})"><path d="M-46-56h92v112h-92z" fill="transparent"/><ellipse cy="32" rx="24" ry="22" fill="#a86b3c"/><path d="M-18 24Q-34 32-30 42" stroke="#8d5630" stroke-width="12" stroke-linecap="round" fill="none"/><path class="${w ? 'arm' : ''}" d="${w ? 'M18 22Q36 10 36-12' : 'M18 24Q34 32 30 42'}" stroke="#8d5630" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="-17" cy="-20" r="9" fill="#8d5630"/><circle cx="17" cy="-20" r="9" fill="#8d5630"/><circle cy="-6" r="22" fill="#b97a48"/><ellipse cy="2" rx="10" ry="8" fill="#ecd0ac"/><circle cy="-2" r="3.4" fill="#10262a"/><circle cx="-9" cy="-9" r="3" fill="#10262a"/><circle cx="9" cy="-9" r="3" fill="#10262a"/><path d="M-19-20Q0-32 19-20L4-50z" fill="${['#d8322a', '#3f8df0', '#37a85c'][m]}"/><circle cx="4" cy="-50" r="6" fill="#fff"/>${s < 2 ? `<path d="M-19 14Q0 25 19 14" stroke="${s ? '#fff' : '#ffd21f'}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-12 18l-4 20" stroke="${s ? '#fff' : '#ffd21f'}" stroke-width="9"/>` : ''}${s === 1 ? '<path d="M-19 14Q0 25 19 14M-12 18l-4 20" stroke="#7a3fb0" stroke-width="10" fill="none" stroke-dasharray="4 5"/>' : ''}${Array.from({ length: k }, (_, j) => `<circle cx="3" cy="${25 + j * 11}" r="4.6" fill="#fff" stroke="#10262a" stroke-width="1.5"/>`).join('')}</g>`; };
+  p.innerHTML = `<svg class="wide" style="height:min(60vh,40rem)" viewBox="0 0 700 480">${[0, 1, 2, 3].map(i => `<path d="M0 ${113 + i * 118}h700v8H0z" fill="#5b3a20"/>`).join('')}${T.g.map(bear).join('')}</svg>`;
+  say('Funkwort auf den Handys eintippen und den ersten Teddy suchen.');
+  const f = b => { if (n > 2 || b.dataset.ok) return; const i = +b.dataset.i, [x, y] = T.r[n];
+    if (i === y * 7 + x) { b.dataset.ok = 1; b.insertAdjacentHTML('beforeend', '<path d="M-44-56h88v112h-88z" fill="none" stroke="#ffd56b" stroke-width="5"/>'); n++; ding(); if (n > 2) solved(); else say(`Gefunden! Weiter mit dem ${n === 1 ? 'zweiten' : 'dritten'} Teddy.`); }
+    else { S.sec += 30; S.times[S.step] = (S.times[S.step] || 0) + 30; tick(); oops(); say('Der Teddy brummt beleidigt. Das hat 30 Sekunden gekostet.'); } };
+  $$('.bear', p).forEach(b => { b.onclick = () => f(b); b.onkeydown = e => { if (e.key === 'Enter') f(b); }; });
+}
+const conn = (t, r) => t === 'I' ? (r % 2 ? [1, 3] : [0, 2]) : [[0, 1], [1, 2], [2, 3], [3, 0]][r % 4];
+const PDX = [0, 1, 0, -1], PDY = [-1, 0, 1, 0], ICE = G.PIPE.f.flat().map(c => c.join()), HOT = G.PIPE.m.map(c => c.join());
+function pipeWay() {
+  let res; const go = (x, y, fr, w) => { const k = [x, y].join(); if (res || x < 0 || y < 0 || x > 6 || y > 4 || w.includes(k) || ICE.includes(k)) return; const v = [...w, k];
+    for (const o of G.PIPE.t[y][x] === 'I' ? [(fr + 2) % 4] : [(fr + 1) % 4, (fr + 3) % 4]) { if (x === 6 && y === 4 && o === 1) { if (HOT.every(h => v.includes(h))) res = v; } else go(x + PDX[o], y + PDY[o], (o + 2) % 4, v); } };
+  go(0, 0, 3, []); return res.map(k => coord(...k.split(',').map(Number)));
+}
+const axes = () => [0, 1, 2, 3, 4, 5, 6].map(x => `<text x="${x * 100 + 50}" y="-14" text-anchor="middle">${'ABCDEFG'[x]}</text>`).join('') + [0, 1, 2, 3, 4].map(y => `<text x="-26" y="${y * 100 + 62}" text-anchor="middle">${y + 1}</text>`).join('');
+function pipes(p, act) {
+  const T = G.PIPE.t, rot = T.map((r, y) => [...r].map((c, x) => (x * 3 + y * 5 + x * y) % 4)); let busy = false;
+  p.innerHTML = `<svg class="wide" viewBox="-90 -50 880 565" font-family="Nunito,sans-serif" font-weight="900" font-size="32" fill="#fff"><path d="M-90 38h88v24h-88z" fill="#2f86c9"/>${axes()}<path d="M702 438h60v24h-60z" fill="#8d9aa0"/><path d="M745 430h42v52h-42z" fill="#c8322b"/>${T.flatMap((r, y) => [...r].map((c, x) => `<g class="tile" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="Rohr ${coord(x, y)}"><path d="M${x * 100 + 3} ${y * 100 + 3}h94v94h-94z" fill="#17434d"/><g transform="translate(${x * 100 + 50} ${y * 100 + 50})"><g class="turn"><path d="${c === 'I' ? 'M0-47V47' : 'M0-47Q0 0 47 0'}" fill="none" stroke="#5d6f76" stroke-width="32"/><path class="pp" d="${c === 'I' ? 'M0-47V47' : 'M0-47Q0 0 47 0'}" fill="none" stroke="#dfe9e6" stroke-width="20"/></g></g></g>`)).join('')}</svg>`;
+  const el = (x, y) => $(`.tile[data-x="${x}"][data-y="${y}"]`, p), put = (x, y) => { $('.turn', el(x, y)).style.transform = `rotate(${rot[y][x] * 90}deg)`; };
+  T.forEach((r, y) => [...r].forEach((c, x) => put(x, y))); say('Klickt auf ein Rohr, um es zu drehen. Das Wasser kommt oben links und muss unten rechts zum roten Eimer.');
+  const dry = () => $$('.pp', p).forEach(e => e.setAttribute('stroke', '#dfe9e6'));
+  $$('.tile', p).forEach(t => { const f = () => { if (busy) return; dry(); const x = +t.dataset.x, y = +t.dataset.y; rot[y][x]++; put(x, y); click(); }; t.onclick = f; t.onkeydown = e => { if (e.key === 'Enter') f(); }; });
+  act.onclick = () => { if (busy) return; busy = true; act.disabled = true; dry(); let x = 0, y = 0, fr = 3; const seen = [];
+    const end = m => { busy = false; act.disabled = false; if (m) { oops(); say(m); } };
+    const flow = () => { if (S.step !== 4 || S.v !== 'room' || !el(0, 0)) return; const k = [x, y].join(); if (x < 0 || y < 0 || x > 6 || y > 4) return end('Das Wasser läuft aus dem Gitter. Schnell aufwischen!');
+      const c = conn(T[y][x], rot[y][x]); if (!c.includes(fr)) return end(`Vor ${coord(x, y)} spritzt es aus dem Rohr. Dort passt etwas nicht zusammen.`);
+      $('.pp', el(x, y)).setAttribute('stroke', '#4ab8ff'); tone(300 + seen.length * 22, 0, .1, 'sine', .08);
+      if (ICE.includes(k)) return end(`Bei ${coord(x, y)} gefriert das Wasser sofort. Wer hat dieses Feld auf dem Plan?`); seen.push(k);
+      const o = c.find(d => d !== fr); if (x === 6 && y === 4 && o === 1) { const h = HOT.filter(a => seen.includes(a)).length; if (h === 4) return solved(); return end(`Das Wasser kommt an, ist aber zu kalt: ${h} von 4 Heizstellen erreicht.`); }
+      if (seen.length > 40) return end('Das Wasser fliesst im Kreis.'); x += PDX[o]; y += PDY[o]; fr = (o + 2) % 4; setTimeout(flow, 130); };
+    flow(); };
+}
+const answer = (p, act, word, top, bad) => {
+  p.innerHTML = `<div class="answer">${top}<input id="ans" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Lösungswort" placeholder="Lösungswort"></div>`;
+  const f = () => { const v = $('#ans').value.toUpperCase().replace(/[^A-ZÄÖÜ]/g, ''); if (v === word) return solved(); oops(); if (!v) return say('Tippt zuerst das Lösungswort ein.');
+    const n = [...word].filter((c, i) => v[i] === c).length; say(v.length !== word.length ? `Das Wort hat ${word.length} Buchstaben, eures hat ${v.length}.` : `${n} von ${word.length} Buchstaben stimmen. ${bad}`); };
+  act.onclick = f; $('#ans').onkeydown = e => { if (e.key === 'Enter') f(); };
+};
+function books(p, act) {
+  let x = 14; const b = BOOKS.map(([t, c, w], i) => { const h = 372 - i * 37 % 34, s = `<g transform="translate(${x} ${400 - h})"><path d="M0 0h${w}v${h}H0z" fill="${c}"/><path d="M${w - 14} 0h14v${h}h-14z" fill="#0002"/><path d="M0 14h${w}M0 ${h - 14}h${w}" stroke="${i === 5 ? '#c8322b' : '#ffd56b'}" stroke-width="4"/><text transform="translate(${w / 2 + 9} ${h - 26}) rotate(-90)" textLength="${Math.min(h - 52, t.length * 15)}" lengthAdjust="spacingAndGlyphs" font-size="27" font-weight="900" fill="${i === 5 || i === 3 ? '#10262a' : '#fff'}">${t}</text></g>`; x += w + 8; return s; }).join('');
+  answer(p, act, BWORD, `<svg class="wide" style="height:min(46vh,27rem)" viewBox="0 0 ${x + 6} 424" font-family="Nunito,sans-serif">${b}<path d="M0 400h${x + 6}v24H0z" fill="#8a6244"/></svg>`, 'Zählt nochmals nach.');
+}
+function plan(p, act) {
+  const st = [3, 6, 0, 5, 7, 2, 1, 4]; let pick = -1; const K = 75, W = 'stroke="#10262a" stroke-width="11" stroke-linecap="square"';
+  const wall = PLAN.map(r => `<path d="M${r[1] * K} ${r[2] * K}h${r[3] * K}v${r[4] * K}h${-r[3] * K}z" fill="none" ${W}/>`).join('') + `<path d="M0 0h900v540H0z" fill="none" ${W}/>`;
+  const door = PDOOR.map(([x, y, v]) => v ? `<path d="M${x * K} ${y * K}v52" stroke="#fdfcf6" stroke-width="13"/><path d="M${x * K} ${y * K}h${x === 0 ? -46 : 46}q0 46 ${x === 0 ? 46 : -46} 52" fill="none" stroke="#10262a" stroke-width="2.5"/>` : `<path d="M${x * K} ${y * K}h52" stroke="#fdfcf6" stroke-width="13"/><path d="M${x * K} ${y * K}v${y === 3 ? -46 : 46}q46 0 52 ${y === 3 ? 46 : -46}" fill="none" stroke="#10262a" stroke-width="2.5"/>`).join('');
+  const win = PWIN.map(([x, y, w, h]) => `<path d="M${x * K} ${y * K}l${w * K} ${h * K}" stroke="#fff" stroke-width="12"/><path d="M${x * K} ${y * K}l${w * K} ${h * K}" stroke="#2d9be0" stroke-width="5"/>`).join('');
+  const dim = [[0, 4], [4, 2], [6, 3], [9, 3]].map(([x, w]) => `<path d="M${x * K + 4}-30h${w * K - 8}M${x * K}-38v16M${(x + w) * K}-38v16" stroke="#46545b" stroke-width="2"/><text x="${(x + w / 2) * K}" y="-40" text-anchor="middle" font-size="22">${w}.00 m</text>`).join('') + [[0, 3], [3, 2], [5, 4], [9, 3]].map(([x, w]) => `<path d="M${x * K + 4} 572h${w * K - 8}M${x * K} 564v16M${(x + w) * K} 564v16" stroke="#46545b" stroke-width="2"/><text x="${(x + w / 2) * K}" y="602" text-anchor="middle" font-size="22">${w}.00 m</text>`).join('') + [[0, 3], [4.2, 3]].map(([y, h]) => `<path d="M932 ${y * K + 4}v${h * K - 8}M924 ${y * K}h16M924 ${(y + h) * K}h16" stroke="#46545b" stroke-width="2"/><text x="946" y="${(y + h / 2) * K + 8}" font-size="22">3.00 m</text>`).join('');
+  const draw = () => {
+    p.innerHTML = `<svg class="wide" style="background:#fdfcf6;border-radius:.6rem;height:min(60vh,36rem)" viewBox="-70 -80 1110 705" font-family="Nunito,sans-serif" font-weight="700" fill="#10262a">${PLAN.map((r, i) => `<g class="rm" data-i="${i}" tabindex="0" role="button" aria-label="${PLAN[st[i]][0]}"><path d="M${r[1] * K} ${r[2] * K}h${r[3] * K}v${r[4] * K}h${-r[3] * K}z" fill="${pick === i ? '#ffd56b' : '#e4efeb'}"/><text x="${(r[1] + r[3] / 2) * K}" y="${(r[2] + 1.6) * K}" text-anchor="middle" font-size="${r[3] < 3 ? 20 : 27}" font-weight="900">${PLAN[st[i]][0]}</text></g>`).join('')}<text x="450" y="279" text-anchor="middle" font-size="24">Gang</text>${wall}${door}${win}${dim}<g transform="translate(990 -30)"><path d="M0-34l13 40-13-9-13 9z" fill="#c8322b"/><text y="34" text-anchor="middle" font-size="26" font-weight="900">N</text></g></svg>`;
+    $$('.rm', p).forEach(b => { const f = () => { const i = +b.dataset.i; click(); if (pick < 0) pick = i; else { [st[i], st[pick]] = [st[pick], st[i]]; pick = -1; } draw(); }; b.onclick = f; b.onkeydown = e => { if (e.key === 'Enter') f(); }; });
+  };
+  draw(); say('Klickt zwei Räume an, um ihre Namen zu tauschen.');
+  act.onclick = () => { const n = st.filter((v, i) => v === i).length; if (n === 8) solved(); else { oops(); say(`${n} von 8 Räumen sind richtig angeschrieben.`); } };
+}
+function post(p, act) {
+  const st = [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4]]; let pick = null;
+  const draw = () => {
+    p.innerHTML = `<div class="posts">${[0, 1, 2, 3, 4].map(i => { const c = PCOL[st[0][i]]; return `<div><button data-k="0" data-i="${i}" aria-label="Farbe ${c[0]}"><svg viewBox="0 0 200 150"><path d="M10 24h180v120H10z" fill="${c[1]}"/><path d="M130 24h60v120h-60z" fill="#0002"/><path d="M88 24h24v120H88z" fill="${st[0][i] === 4 ? '#c8322b' : '#fff'}"/><path d="M100 24Q50-14 54 14q4 12 46 10 42 2 46-10 4-28-46 10z" fill="${st[0][i] === 4 ? '#c8322b' : '#fff'}"/></svg></button><button data-k="1" data-i="${i}">${PWHO[st[1][i]]}</button><button data-k="2" data-i="${i}">${PIN[st[2][i]][0]}</button></div>`; }).join('')}</div>`;
+    if (pick) $(`[data-k="${pick[0]}"][data-i="${pick[1]}"]`, p).classList.add('sel');
+  };
+  draw(); say('Klickt zwei Dinge derselben Reihe an, um sie zu tauschen: Paketfarben, Namen oder Inhalte.');
+  p.onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; click(); const k = +b.dataset.k, i = +b.dataset.i; if (!pick || pick[0] !== k) pick = [k, i]; else { [st[k][i], st[k][pick[1]]] = [st[k][pick[1]], st[k][i]]; pick = null; } draw(); };
+  act.onclick = () => { const n = [0, 1, 2, 3, 4].filter(i => st.every((r, k) => r[i] === G.POST.s[k][i])).length; if (n === 5) solved(); else { oops(); say(n ? `${n} von 5 Paketen ${n > 1 ? 'sind' : 'ist'} komplett richtig.` : 'Noch ist kein Paket komplett richtig.'); } };
+}
+const KCOL = [['Rot', '#c8322b'], ['Gelb', '#e8b93a'], ['Grün', '#3a8a55'], ['Blau', '#2f6fb0']];
+function kessel(p, act) {
+  const v = [0, 0, 0, 0, 0], K = G.KESSEL;
+  p.innerHTML = `<div style="display:grid;gap:1.4rem;justify-items:center;width:100%"><div class="kes">${KCOL.map(c => `<div><svg viewBox="0 0 200 190"><path d="M30 178h24v12H30zM146 178h24v12h-24z" fill="#10262a"/><path d="M84 0h32v24H84z" fill="#8d9aa0"/><path d="M20 60Q20 18 100 18t80 42v122H20z" fill="${c[1]}"/><path d="M140 24q40 8 40 36v122h-40z" fill="#0003"/><circle cx="100" cy="100" r="50" fill="#f1f8f5" stroke="#10262a" stroke-width="8"/><path d="M66 118a38 38 0 010-36" stroke="#4aa3ff" stroke-width="8" fill="none"/><path d="M134 82a38 38 0 010 36" stroke="#e8483c" stroke-width="8" fill="none"/><path d="M90 62h20" stroke="#43b86a" stroke-width="8"/><path class="ndl" d="M100 104V68" stroke="#10262a" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="100" r="8" fill="#10262a"/></svg><span>Kessel ${c[0]}</span><b class="st">?</b></div>`).join('')}</div><div class="vals">${v.map((_, i) => `<div><button data-i="${i}" data-d="-1" aria-label="Ventil ${'ABCDE'[i]} zu">−</button><span><b>${'ABCDE'[i]}</b><i>0</i></span><button data-i="${i}" data-d="1" aria-label="Ventil ${'ABCDE'[i]} auf">+</button></div>`).join('')}</div></div>`;
+  const show = z => $$('.kes>div', p).forEach((d, i) => { $('.ndl', d).style.transform = `rotate(${z ? Math.max(-100, Math.min(100, z[i] * 24)) : 0}deg)`; $('.st', d).textContent = !z ? '?' : z[i] < 0 ? 'zu tief' : z[i] > 0 ? 'zu hoch' : 'stimmt!'; });
+  say('Jedes Ventil hat die Stufen 0 bis 4.');
+  $('.vals', p).onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i; v[i] = Math.max(0, Math.min(4, v[i] + +b.dataset.d)); $$('.vals i', p)[i].textContent = v[i]; tone(200 + v[i] * 60, 0, .15, 'sawtooth', .05); show(); };
+  act.onclick = () => { const z = K.c.map((r, i) => K.s[i] + r.reduce((a, c, j) => a + c * v[j], 0) - K.z[i]); show(z); if (z.every(q => !q)) solved(); else { oops(); say(`Zisch! ${z.filter(q => !q).length} von 4 Kesseln stimmen.`); } };
+}
+/* ---------- Tresor ---------- */
+const vault = (n, inner) => `<div class="vault"><div class="lk">${[0, 1, 2].map(i => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div>${inner}</div>`;
+const bagHtml = n => `<div class="bag">${FIND.slice(0, n).map((f, i) => `<div>${findSvg(i)}<b>${f[1]}</b><span>${f[0]}</span></div>`).join('')}</div>`;
+function safe1(p, act) {
+  const d = [0, 0, 0, 0];
+  p.innerHTML = vault(0, `<div class="side">${bagHtml(11)}<div class="wheels">${d.map((_, i) => `<div><button data-i="${i}" data-d="1" aria-label="Ziffer ${i + 1} hoch">▲</button><b>0</b><button data-i="${i}" data-d="9" aria-label="Ziffer ${i + 1} runter">▼</button></div>`).join('')}</div></div>`);
+  $('.wheels', p).onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i; d[i] = (d[i] + +b.dataset.d) % 10; $$('.wheels b', p)[i].textContent = d[i]; click(); };
+  act.onclick = () => { if (d.join('') === CODE) solved(); else { oops(); say('Das Schloss klemmt. Rechnet nochmals nach, beginnend bei der ersten Ziffer.'); } };
+}
+function safe2(p) {
+  const F = [['C', 0], ['F', 1], ['G', 0], ['A', 1], ['D', 0], ['E', 1], ['F', 0], ['C', 1], ['E', 0], ['G', 1], ['A', 0], ['D', 1]]; let n = 0, ang = 0;
+  p.innerHTML = vault(1, `<div class="side"><svg class="wide" style="height:min(48vh,30rem)" viewBox="-260 -262 520 522"><circle r="256" fill="#17262b"/><circle r="246" fill="#8d9aa0"/><circle r="236" fill="#22363c"/>${F.map(([k, g], i) => { const a = i / 12 * 6.2832; return `<g class="fld" data-k="${k}${g}" data-i="${i}" tabindex="0" role="button" aria-label="${DNAME[k][g]}" transform="translate(${Math.sin(a) * 186} ${-Math.cos(a) * 186})"><circle r="43" fill="#10262a"/><g transform="translate(-29 -29) scale(.9)"><path d="${SYM[k]}" fill="${g ? '#ffd56b' : '#ff5a4d'}"/></g></g>`; }).join('')}<g class="dial"><circle r="112" fill="#cfd8da"/><circle r="92" fill="#8d9aa0"/><path d="M0-128l18 34h-36z" fill="#c8322b"/><path d="M-70-12h140v24H-70zM-12-70h24v140h-24z" fill="#46545b"/><circle r="26" fill="#17262b"/></g></svg><div class="dots"><span></span></div></div>`);
+  const dots = () => { $('.dots span', p).innerHTML = DIAL.map((d, i) => `<i class="${i < n ? 'y' : ''}">${i < n ? sym(d[1]) : ''}</i>`).join(''); }; dots(); say('Klickt die Zeichen der Reihe nach an.');
+  $$('.fld', p).forEach(b => { const f = () => { if (n > 7) return; const w = +b.dataset.i * 30; ang += ((w - ang) % 360 + 540) % 360 - 180; $('.dial', p).style.transform = `rotate(${ang}deg)`; click(); tone(120, .15, .1, 'square', .08);
+    if (b.dataset.k === DIAL[n][1] + DIAL[n][2]) { n++; dots(); if (n > 7) solved(); else say(`Klack. ${n} von 8 Zeichen eingerastet.`); } else { n = 0; dots(); setTimeout(oops, 200); say('Das Rad springt zurück. Beginnt wieder beim ersten Raum.'); } }; b.onclick = f; b.onkeydown = e => { if (e.key === 'Enter') f(); }; });
+}
+function safe3(p, act) { answer(p, act, LAST, vault(2, `<div class="slots">${[...LAST].map((_, i) => `<i>${i + 1}</i>`).join('')}</div>`), 'Schaut nochmals auf die Punkte.'); }
+/* ---------- Geschenk und Botschaft ---------- */
+const BOXT = ['Da ist es, das besondere Geschenk. Klickt die Schleife an!', 'Die Schleife ist weg. Nochmals klicken!', 'Der Deckel wackelt schon. Noch einmal, alle zusammen!'];
+function gift() {
+  let n = 0;
+  app.innerHTML = `<section class="gift"><div class="vdoor"><svg viewBox="-260 -260 520 520"><circle r="255" fill="#17262b"/><circle r="238" fill="#8d9aa0"/><circle r="205" fill="#46606a"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle r="13" cy="-221" fill="#dfe9e6" transform="rotate(${i * 45})"/>`).join('')}<path d="M-140-14h280v28h-280zM-14-140h28v280h-28z" fill="#cfd8da"/>${[0, 90, 180, 270].map(a => `<circle r="24" cy="-140" fill="#c8322b" transform="rotate(${a})"/>`).join('')}<circle r="44" fill="#17262b"/></svg></div><h1>Der Tresor ist offen!</h1><button class="box" aria-label="Geschenk auspacken"></button><p id="gt" style="font-size:1.3rem;font-weight:700" aria-live="polite"></p></section>`;
+  const b = $('.box'), draw = () => { b.innerHTML = `<svg viewBox="0 0 500 480"><ellipse cx="250" cy="452" rx="210" ry="20" fill="#0004"/><path d="M70 190h360v262H70z" fill="#2f8f86"/><path d="M290 190h140v262H290z" fill="#247169"/>${n < 1 ? '<path d="M220 190h60v262h-60z" fill="#ffd56b"/>' : ''}<g transform="${n > 1 ? 'rotate(-13 70 190) translate(-4 -26)' : ''}"><path d="M48 128h404v74H48z" fill="#3fa99e"/><path d="M290 128h162v74H290z" fill="#2f8f86"/>${n < 1 ? '<path d="M220 128h60v74h-60z" fill="#ffd56b"/><path d="M250 128C190 10 90 30 110 86c10 34 80 42 140 42zM250 128C310 10 410 30 390 86c-10 34-80 42-140 42z" fill="#ffcf4d"/><path d="M250 128C214 60 150 50 146 80c0 26 60 42 104 48zM250 128c36-68 100-78 104-48 0 26-60 42-104 48z" fill="#dca032"/><circle cx="250" cy="122" r="25" fill="#ffe39a"/>' : ''}</g>${n > 1 ? '<path d="M76 190L430 190 420 120 90 178z" fill="#fff3c4" opacity=".9"/>' : ''}</svg>`; $('#gt').textContent = BOXT[n]; };
+  draw(); b.focus();
+  b.onclick = () => { n++; boing(); if (n > 2) { [0, .15, .3, .45, .75].forEach((t, i) => tone([523, 659, 784, 1047, 1319][i], t, .8, 'triangle', .22)); return go('voucher'); } draw(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); };
+}
+const clock = s => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
+function voucher() {
+  const B = BOTSCHAFT, n = Object.values(S.tips).reduce((a, c) => a + c, 0), sk = Object.keys(S.skip).length;
+  app.innerHTML = `<section class="gift">${still ? '' : Array.from({ length: 46 }, (_, i) => `<i class="conf" style="left:${i * 37 % 100}%;background:${COL[i % 6][1]};animation-duration:${4 + i * 3 % 5}s;animation-delay:-${i * 1.3 % 9}s"></i>`).join('')}
+  <article class="ticket"><svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0h300v420H0z" fill="#0d3b42"/>${Array.from({ length: 22 }, (_, i) => `<circle cx="${i * 67 % 300}" cy="${i * 43 % 330}" r="${2 + i % 3}" fill="#fff" opacity=".8"/>`).join('')}<path d="M0 350q150-34 300 0v70H0z" fill="#f1f8f5"/>${tree(150, 372, 1.35, 1)}${present(38, 350, 58, 44, '#c8322b', '#ffd56b')}${present(204, 344, 62, 50, '#2f8f86', '#f1f8f5')}${present(112, 366, 46, 34, '#ffcf4d', '#c8322b')}${present(164, 372, 40, 30, '#4aa3ff', '#fff')}</svg>
+  <div><h1>${B.titel}</h1>${B.text.map(x => `<p>${sk ? x.replace('alle elf Räume gemeistert', 'euch durch alle elf Räume gekämpft') : x}</p>`).join('')}<p><strong>${B.an}</strong><br>${B.dank}</p><p style="font:400 1.7rem/1.2 'Lilita One',Impact,sans-serif">${B.gruss}</p></div></article>
+  <p style="font-weight:700">Geschafft in ${clock(S.sec)} Minuten mit ${n === 1 ? 'einem Tipp' : (n || 'null') + ' Tipps'}. Ein Spiel von Pascal Baumgartner.</p><div class="row" style="justify-content:center"><button id="st">Auswertung ansehen</button><button class="quiet" id="again">Zurück zum Anfang</button></div></section>`;
+  $('#st').onclick = () => { click(); go('stats'); };
+  $('#again').onclick = () => { S = JSON.parse(fresh); save(); render(); };
+}
+
+function stats() {
+  const T = ROOMS.map((_, i) => S.times[i] || 0), max = Math.max(60, ...T), tips = Object.values(S.tips).reduce((a, c) => a + c, 0), sk = Object.keys(S.skip).length;
+  app.innerHTML = `<section class="stats"><h1>Eure Auswertung</h1><div class="sum">${[[clock(S.sec), 'Spielzeit'], [`${ROOMS.length - sk} von ${ROOMS.length}`, 'Rätsel gelöst'], [tips, tips === 1 ? 'Tipp gebraucht' : 'Tipps gebraucht'], [sk, 'übersprungen']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div>
+  <div class="res">${ROOMS.map((q, i) => { const p = S.tips[i] || 0, s = S.skip[i]; return `<div class="${s ? 'sk' : ''}"><span>${q.n}</span><i><u style="width:${Math.max(2, T[i] / max * 100)}%"></u></i><b>${clock(T[i])}</b><em>${s ? 'übersprungen' : p > 2 ? 'Lösung angeschaut' : p ? `gelöst, ${p} ${p > 1 ? 'Tipps' : 'Tipp'}` : 'ohne Tipp gelöst'}</em></div>`; }).join('')}</div>
+  <div class="row"><button id="bk">Zurück zur Botschaft</button></div></section>`;
+  $('#bk').onclick = () => { click(); go('voucher'); };
+}
+
+/* ---------- Zeit, Tipps, Knöpfe ---------- */
+function tick() {
+  const l = MINUTEN * 60 - S.sec; $('#time').classList.toggle('late', l < 300 && S.step < HOUSE); $('#time').textContent = S.step >= HOUSE ? `Spielzeit ${clock(S.sec)}` : l > 0 ? `Einbruch in ${clock(l)}` : `Sie stecken im Schnee fest: +${clock(-l)}`;
+}
+setInterval(() => { if (!paused && ['house', 'room'].includes(S.v)) { S.sec++; if (S.v === 'room') S.times[S.step] = (S.times[S.step] || 0) + 1; tick(); if (S.sec % 5 === 0) save(); if (S.sec === MINUTEN * 60 && S.step < HOUSE) oops(); } }, 1000);
+function tips() {
+  const r = ROOMS[S.step], all = r.tips.map(x => typeof x === 'function' ? x() : x);
+  const n = S.tips[S.step] = Math.max(1, S.tips[S.step] || 0); save(); const d = $('#dlg'); d.hidden = false;
+  d.innerHTML = `<div><h2>Tipps: ${r.n}</h2><ol>${all.slice(0, n).map(t => `<li>${t}</li>`).join('')}</ol><div class="row"><button class="go" id="cl">Weiter rätseln</button>${n < 3 ? `<button class="quiet" id="mo">${n === 2 ? 'Lösung zeigen' : 'Noch ein Tipp'}</button>` : ''}</div></div>`;
+  $('#cl').onclick = () => { d.hidden = true; }; $('#cl').focus(); if (n < 3) $('#mo').onclick = () => { S.tips[S.step]++; tips(); };
+}
+function solveMaze() {
+  const q = [[0, MH - 1, []]], seen = new Set([`0,${MH - 1}`]), D = [[1, 0, 'rechts'], [0, -1, 'hoch'], [-1, 0, 'links'], [0, 1, 'runter']];
+  while (q.length) { const [x, y, w] = q.shift(); if (MAZE[y][x] === 'Z') { const o = []; w.forEach(s => { const l = o.at(-1); l && l[1] === s ? l[0]++ : o.push([1, s]); }); return o.map(a => a.join('× ')).join(', '); }
+    for (const [a, b, n] of D) { const X = x + a, Y = y + b, c = MAZE[Y]?.[X]; if (c && !'ABCD'.includes(c) && !seen.has(X + ',' + Y)) { seen.add(X + ',' + Y); q.push([X, Y, [...w, n]]); } } }
+  return '';
+}
+const dialog = (h, c, b, end) => { const d = $('#dlg'); d.hidden = false; d.innerHTML = `<div><h2>${h}</h2>${c}<div class="row"><button class="go" id="cl">${b}</button></div></div>`; $('#cl').onclick = () => { d.hidden = true; end?.(); }; $('#cl').focus(); };
+$('#skip').onclick = () => { click(); const s = S.step, d = $('#dlg'); if ($('.puz.win')) return;
+  dialog(`${ROOMS[s].n} überspringen?`, `<p>${S.step < HOUSE ? 'Ihr bekommt das Fundstück trotzdem und könnt normal weiterspielen.' : 'Das Schloss springt auf, und es geht normal weiter.'} In der Auswertung am Schluss steht der Raum als übersprungen.</p>`, 'Doch weiter rätseln');
+  $('.row', d).insertAdjacentHTML('beforeend', '<button class="quiet" id="sk">Ja, überspringen</button>'); $('#sk').onclick = () => { d.hidden = true; if (S.v === 'room' && S.step === s) { S.skip[s] = 1; forward(s); } }; };
+$('#bag').onclick = () => { click(); dialog('Eure Fundstücke', bagHtml(Math.min(S.step, HOUSE)), 'Zurück'); };
+$('#pause').onclick = () => { click(); paused = true; save(); dialog('Pause', '<p>Die Uhr steht. Zeit für Guetzli!</p>', 'Weiterspielen', () => { paused = false; }); };
+$('#tip').onclick = () => { click(); tips(); };
+$('#snd').onclick = e => { sound = !sound; if (out) out.gain.value = sound ? 1 : 0; e.target.textContent = sound ? 'Ton an' : 'Ton aus'; wake(); };
+$('#full').onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch (e) { $('#full').textContent = 'Taste F11 drücken'; } };
+addEventListener('pointerdown', wake);
+
+/* ---------- Handy ---------- */
+function phoneView() {
+  if (S.role < 0) {
+    app.innerHTML = `<section class="ph"><h1>Welche Rolle übernimmst du?</h1><p>Jede Person wählt eine andere. Zu wenig Handys? Dann übernimmt eines mehrere Rollen, wechseln geht jederzeit.</p><div class="roles">${ROLES.map((r, i) => `<button data-i="${i}">${roleIcon(i)}${r.n}</button>`).join('')}</div><button class="quiet" id="back">Doch der Fernseher</button></section>`;
+    $$('.roles button').forEach(b => b.onclick = () => { wake(); click(); go('phone', { role: +b.dataset.i }); }); $('#back').onclick = () => go('start'); return;
+  }
+  const names = ROOMS.map(r => r.n), words = ROOMS.map(r => r.w), has = S.open.length;
+  app.innerHTML = `<section class="ph"><div class="me">${roleIcon(S.role)}<h1>${ROLES[S.role].n}</h1></div>
+  <form class="row" style="flex-wrap:nowrap"><input id="fw" placeholder="Funkwort" aria-label="Funkwort vom Fernseher" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go">Funken</button></form><p id="fm" aria-live="polite">${has ? '' : 'Das Funkwort steht in jedem Raum auf dem Fernseher.'}</p>
+  ${has ? `<div class="sheet"><h2>${names[S.tab]}</h2>${sheet(S.tab, S.role)}<p class="small">Nur du siehst das. Lies es den anderen vor.</p></div><div class="tabs">${S.open.map(i => `<button class="quiet" data-t="${i}" aria-pressed="${i === S.tab}">${names[i].replace('Tresor, ', '')}</button>`).join('')}</div>` : ''}
+  <button class="quiet" id="chg">Rolle wechseln</button></section>`;
+  $('form').onsubmit = e => { e.preventDefault(); const i = words.indexOf($('#fw').value.trim().toUpperCase()); if (i < 0) { oops(); $('#fm').textContent = 'Nur Rauschen … Stimmt das Funkwort?'; return; } ding(); go('phone', { open: [...new Set([...S.open, i])].sort((a, b) => a - b), tab: i }); };
+  $$('[data-t]').forEach(b => b.onclick = () => go('phone', { tab: +b.dataset.t }));
+  $('#chg').onclick = () => go('phone', { role: -1 });
+  const pl = $('#play'); if (pl) pl.onclick = () => { wake(); [...SONG[FRAG[S.role]]].forEach((k, i) => bell(k, i * .4)); };
+}
+function sheet(t, r) {
+  const K = G.KESSEL, own = (cs, c) => cs.map(([x, y]) => `<g transform="translate(${x * 100} ${y * 100})">${c}</g>`).join('');
+  return [
+    () => li(LAMPCLUE[r]), () => li(COOKCLUE[r]), () => li(teddyClue(r)),
+    () => `<p>Dein Teil der Melodie, von links nach rechts:</p><div class="frag">${[...SONG[FRAG[r]]].map(sym).join('')}</div><button class="go" id="play">Anhören</button>${li([SOUNDHINT[r]])}`,
+    () => `<p>Zwei vereiste Felder (meiden!) und eine Heizstelle (muss durch!):</p><svg viewBox="-55 -45 765 550" font-family="Nunito,sans-serif" font-weight="900" font-size="34" fill="#10262a" role="img" aria-label="Rohrplan">${axes()}${G.PIPE.t.flatMap((q, y) => [...q].map((_, x) => `<path d="M${x * 100 + 3} ${y * 100 + 3}h94v94h-94z" fill="#d6e4e2"/>`)).join('')}${own(G.PIPE.f[r], '<path d="M3 3h94v94H3z" fill="#4aa3ff"/><path d="M50 16v68M21 33l58 34M79 33L21 67" stroke="#fff" stroke-width="9" stroke-linecap="round"/>')}${own([G.PIPE.m[r]], '<path d="M3 3h94v94H3z" fill="#e8483c"/><path d="M50 14q30 30 24 50-6 22-24 22t-24-22q-2-16 12-26 4 12 10 10 6-14 2-34z" fill="#ffd56b"/>')}</svg>${li([`Eis: ${G.PIPE.f[r].map(c => coord(...c)).join(' und ')}`, `Heizstelle: ${coord(...G.PIPE.m[r])}`])}`,
+    () => li(BROLE[r].map(i => `Buchstabe ${i + 1} des Lösungsworts: Das Buch ${BCLUE[i][0]}. Nehmt das ${BCLUE[i][1]}. Wort im Titel und davon den ${BCLUE[i][2]}. Buchstaben.`)),
+    () => `<p>Auf deinem Plan siehst du nur die ${JUNK[r]}. Das Auto startet unten links, die Batterie steht oben rechts.</p>${grid(cells((c, x, y) => c === 'ABCD'[r] ? junk(r, x * 100, y * 100) : '') + `<g transform="translate(0 ${MH * 100 - 100})">${car}</g>`)}`,
+    () => li(PLANCLUE[r]),
+    () => li(G.POST.c.filter((_, i) => i % 4 === r).map(postClue)),
+    () => `<p>Du überwachst den Kessel <strong>${KCOL[r][0]}</strong>. Sind alle Ventile auf 0, hat er ${K.s[r]} bar.</p><p><strong>Ziel: genau ${K.z[r]} bar</strong></p><p>So wirkt jede Stufe eines Ventils auf deinen Kessel:</p><div class="valve">${K.c[r].map((c, i) => `<div><b>${'ABCDE'[i]}</b>${c > 0 ? '+' + c : c < 0 ? '−' + -c : '0'}</div>`).join('')}</div>`,
+    () => `<p>Dein Teil der Geheimschrift:</p><div class="abc">${[...ABC[r]].map(c => `<div>${glyph(c)}${c}</div>`).join('')}</div>`,
+    () => li([SAFECLUE[r]]),
+    () => `<p>Diese Zeichen gehören zu diesen Räumen:</p>${li(DROLE[r].map(i => `${ROOMS[DIAL[i][0]].n}: ${DNAME[DIAL[i][1]][DIAL[i][2]]}`))}`,
+    () => `<p>Drei Buchstaben des letzten Worts. Die anderen helfen dir beim Entziffern.</p><div class="abc">${[r, r + 4, r + 8].map(i => `<div>${glyph(LAST[i])}<span class="small">Platz ${i + 1}</span></div>`).join('')}</div>`
+  ][t]();
+}
+
+/* ---------- Start ---------- */
+const boot = d => {
+  const old = load();
+  if (d && d.v) S = Object.assign(S, d);
+  else if (old && old.v === 'phone') S = Object.assign(S, old);
+  if (location.hash === '#handy') { if (old) { S.role = old.role ?? -1; S.open = old.open || []; S.tab = old.tab || 0; } S.v = 'phone'; }
+  render();
+};
+addEventListener('hashchange', () => { if (location.hash === '#handy' && S.v !== 'phone') go('phone'); });
+const hot = window.claude?.hot; hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>
